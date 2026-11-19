@@ -172,3 +172,4 @@
 - hook 口播："I'd recommend this viral X from TikTok no matter your budget"——推荐语气+平台爆款背书
 - 每句口播对应1–3个场景镜头，场景约1.5–2s/个，场景真实家居明亮
 - 迁移：服装=卖点奇观开头（双手拉开前襟满屏绒/倒水成珠/双手撑拉裤腰弹性）+一件衣服多生活场景蒙太奇（铲雪/遛狗/加油/通勤/沙发），不露脸画外音→按模式B后期配音，场景段分段生成硬切；加拉链声、面料摩擦声
+- 爆款15 脚本逻辑（逐句功能）：①推荐+背书+降门槛（I'd recommend this viral X from TikTok no matter your budget）②总括卖点（super versatile）③功能（cut to any length）④核心利益用三个具体场景证明（routers/wall decor/rugs）⑤三连打消顾虑（peels off easily/no residue/won't damage walls）⑥Best of all 升级到优惠+稀缺。三的法则、口语、无夸张形容词、一句一组画面。对比我们：只堆功能短句，缺"推荐背书、具体生活场景、打消顾虑"三块。

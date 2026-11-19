@@ -173,3 +173,9 @@
 - 每句口播对应1–3个场景镜头，场景约1.5–2s/个，场景真实家居明亮
 - 迁移：服装=卖点奇观开头（双手拉开前襟满屏绒/倒水成珠/双手撑拉裤腰弹性）+一件衣服多生活场景蒙太奇（铲雪/遛狗/加油/通勤/沙发），不露脸画外音→按模式B后期配音，场景段分段生成硬切；加拉链声、面料摩擦声
 - 爆款15 脚本逻辑（逐句功能）：①推荐+背书+降门槛（I'd recommend this viral X from TikTok no matter your budget）②总括卖点（super versatile）③功能（cut to any length）④核心利益用三个具体场景证明（routers/wall decor/rugs）⑤三连打消顾虑（peels off easily/no residue/won't damage walls）⑥Best of all 升级到优惠+稀缺。三的法则、口语、无夸张形容词、一句一组画面。对比我们：只堆功能短句，缺"推荐背书、具体生活场景、打消顾虑"三块。
+
+## 2026-11-19 爆款拆解16：磁吸感应夜灯（非服装，AI生成广告，带免责声明字幕）
+- 公式：反常识悬念口播（"a motion sensor light you don't want your landlord to know about"）+画面连贴3盏灯配3声音效（画面不演口播）→ 2.6s 切亮灯结果 → 撕胶/磁吸一秒安装特写 → 4–5s 完整因果实测单镜（走近灯亮、走开灯灭）→ 场景递进（床边起夜→卫生间）→ "so you can even…" 惊喜用法（镜面补光）→ 首尾呼应（开头没亮的踢脚线灯结尾全亮）+ 免邮+"stock up on a few" 囤货
+- 30s、约4词/秒、无BGM、关键动作配音效；平均镜头约1.9s
+- 与爆款15同一族：画外音+一物多场景+音效，不同点：悬念口播、核心功能给一个4–5s不切的完整因果镜头、惊喜升级用法、首尾呼应
+- 说明：这是 AI 生成的带货广告且跑量，带"Products shown are for illustration purposes only"类免责字幕

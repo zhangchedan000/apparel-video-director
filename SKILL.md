@@ -196,3 +196,9 @@ description: 男装 TikTok 美区 AI 短视频"总导演"——为服装产品�
   1 First thirty orders get half off, link's right below. / 2 Only the first thirty get it half price, so grab yours below. / 3 Half off for the first thirty people, tap the link. / 4 They're doing half off for the first thirty, link down there. / 5 First thirty of you get it for half, don't wait. / 6 Half price, first thirty only, the link is below. / 7 If you're one of the first thirty, it's half off. Link below. / 8 Thirty spots at half off, go.
 - 评论提问轮换：What color would you want this in? / Tell me your size and I'll tell you what to grab. / Who in your family needs this? / Be honest, does it look bulky? / How cold is it where you are right now? / Would you wear this to work? / Drop a 🔥 if you'd wear this. / Puffer or this, which one?
 - 换结尾后重新数词，保持48–55。
+
+## 口播多样化体系（11-28，用户要求；来源：爆款11–19口播拆解）
+- 开头钩子8类轮换：推荐背书（I'd recommend this…no matter your budget）/人群点名（If you work outside all winter…）/相见恨晚（It took me forty winters…）/秘密悬念（…my family keeps trying to steal）/反常识（This isn't a puffer, and it's warmer…）/结果先行（Ten degrees out, coat wide open…）/从众好奇（Why is everyone…same jacket?）/对话问答（镜头外家人提问）。
+- 中段从四块里组合2–3块：三连卖点一句话；具体生活场景；打消顾虑（not bulky/not heavy）；Best part?升级到优惠。
+- 未核实功能（防水、机洗、克重）不写进口播。比喻在视频内口播里也避免（会被画出来）。
+- 结尾用提问库+CTA库轮换，相邻不重复；每条写完重新数词48–55，并对齐画面时间段。

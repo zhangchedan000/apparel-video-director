@@ -140,7 +140,14 @@ def check(prompt):
 
     # 7 口袋
     if ITEM_INTO_POCKET.search(prompt):
-        warns.append("有往口袋里放东西的动作：装手机正在重写测试，确认用的是最新测试写法（282–317）")
+        if "展示把手机装进口袋" not in prompt and "右手把手机装进口袋" not in prompt:
+            errs.append("装手机没用已验证写法（“右手展示把手机装进口袋”，见 04-动作库）")
+        if "从左手接过" in prompt:
+            errs.append("装手机写了左手递右手（282–317 翻车写法）")
+        if "口袋布" not in prompt:
+            errs.append("装手机缺“黑色口袋布”")
+        if "只做一次" not in prompt:
+            warns.append("约束缺“拉开拉链→装进手机→拉上拉链只做一次”")
     for sent in re.split(r"[。；]", prompt):
         if "翻开的那一面" in sent and "口袋" in sent:
             errs.append("写内里的句子里出现“口袋”，会凭空多出口袋（四色外套）")

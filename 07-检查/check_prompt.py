@@ -140,7 +140,7 @@ def check(prompt):
 
     # 7 口袋
     if ITEM_INTO_POCKET.search(prompt):
-        errs.append("出现往口袋里放东西的动作（装手机已全面禁用，282–317）")
+        warns.append("有往口袋里放东西的动作：装手机正在重写测试，确认用的是最新测试写法（282–317）")
     for sent in re.split(r"[。；]", prompt):
         if "翻开的那一面" in sent and "口袋" in sent:
             errs.append("写内里的句子里出现“口袋”，会凭空多出口袋（四色外套）")

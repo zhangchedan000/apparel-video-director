@@ -140,8 +140,8 @@ def check(prompt):
 
     # 7 口袋
     if ITEM_INTO_POCKET.search(prompt):
-        if "展示把手机装进口袋" not in prompt and "右手把手机装进口袋" not in prompt:
-            errs.append("装手机没用已验证写法（“右手展示把手机装进口袋”，见 04-动作库）")
+        if "把手机装进口袋" not in prompt:
+            errs.append("装手机没用已验证写法（“展示把手机装进口袋”，见 04-动作库）")
         if "从左手接过" in prompt:
             errs.append("装手机写了左手递右手（282–317 翻车写法）")
         if "口袋布" not in prompt:

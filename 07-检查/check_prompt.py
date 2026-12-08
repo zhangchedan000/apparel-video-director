@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Seedance/即梦 提示词自动检查。
+
+用法：python3 check_prompt.py 文件1.txt [文件2.txt ...]
+一个文件里可以放多条提示词，每条以"方案编号-"开头的那一行作为分隔。
+输出每条的 ❌ 错误 / ⚠ 提醒；有错误时退出码为 1。
+规则来源：06-踩坑记录/踩坑清单.md、02-模板/固定句.md。新坑能用规则判断的，加到 CHECKS 里。
+"""
+import re
+import sys
+
+RHYTHM = "节奏：人物动作约1.1倍速，干脆利落，全片没有慢动作；口播约1.2倍语速，语速偏快，说话不停顿。"
+COLOR = "画面明亮通透，颜色真实饱满，黑色深、白色干净，不发灰，写实，像手机拍的真实视频"
+SOLID = "每个动作都做完整、做扎实"
+VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.2倍语速；声音像戴着领夹麦克风录的，贴近、清楚，"
+         "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，他低头、弯腰还是侧身，都不变大变小，不带回声；"
+         "台词写在{}里；无背景音乐。")
+BANNED = {
+    "慢慢": "动作句不写慢慢/缓缓（节奏要 1.1 倍）",
+    "缓缓": "动作句不写慢慢/缓缓（节奏要 1.1 倍）",
+    "站着不动": "不允许静止画面（11-29）",
+    "傍晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
+    "夜晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
+    "黄昏": "不写傍晚/夜晚，颜色会发暗发脏（296）",
+    "蜘蛛网": "不用比喻（150）",
+    "短款": "男款上衣不写短款（105–108）",
+    "真毛": "不说真毛",
+    "<": "声音段不加 <音效>",
+}
+SEG_RE = re.compile(r"^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)秒[：:](.*)$")
+ITEM_INTO_POCKET = re.compile(r"(手机|钥匙|铅笔|鱼饵盒|钱包|卷尺|打火机|皮夹)[^。；]{0,25}(装进|放进|插进|塞进|放回)[^。；]{0,12}口袋")
+UNZIP_RE = re.compile(r"往下拉到下摆底端|拉链在下摆处分开")
+ZIPUP_RE = re.compile(r"(从下摆|从胸口)[^。；]{0,6}往上拉到|往上拉上拉链")
+FLIP_RE = re.compile(r"翻开一个手掌宽")
+
+
+def split_prompts(text):
+    parts, cur = [], []
+    for line in text.splitlines():
+        if re.match(r"^方案\d+", line.strip()) and cur:
+            parts.append("\n".join(cur))
+            cur = []
+        cur.append(line)
+    if cur:
+        parts.append("\n".join(cur))
+    return [p for p in parts if p.strip()]
+
+
+def check(prompt):
+    errs, warns = [], []
+    lines = [l.strip() for l in prompt.splitlines() if l.strip()]
+    title = lines[0] if lines else ""
+
+    # 1 标题
+    if not re.match(r"^方案\d+-[^-（(]+-[^（(]+$", title):
+        errs.append(f"标题格式应为“方案X-名称-产品”，不加括号：{title}")
+
+    # 2 参考图块与模式
+    ref = next((l for l in lines if l.startswith("参考图")), "")
+    if not ref or "@=" not in ref:
+        errs.append("缺少开头参考图行（参考图：@=…）")
+    mode = "数字人" if "@=人物" in ref else ("首帧图" if "@=首帧图" in ref else "图生视频")
+    if mode == "数字人" and "就是人物参考图里的这个男人，长相不变" not in prompt:
+        errs.append("数字人模式缺少“就是人物参考图里的这个男人，长相不变。”")
+    if mode == "数字人" and re.search(r"Avatar|Image ?1", prompt):
+        errs.append("数字人模式不写 Avatar / Image 1")
+    if mode == "首帧图" and "首帧图" not in prompt.replace(ref, ""):
+        warns.append("首帧图模式：开头没写“第一个画面和首帧图完全一样”")
+
+    # 3 固定句
+    if RHYTHM not in prompt:
+        errs.append("节奏行不是原句")
+    if COLOR not in prompt:
+        errs.append("缺颜色固定句")
+    if SOLID not in prompt:
+        errs.append("缺“动作做完整、做扎实”固定句")
+    if VOICE not in prompt:
+        errs.append("声音段不是领夹麦定稿原句（12-03）")
+    if "衣服上没有吊牌" not in prompt:
+        warns.append("没写“衣服上没有吊牌”")
+    if "不穿短裤，不光脚" not in prompt:
+        errs.append("人物穿着缺“不穿短裤，不光脚”")
+
+    # 4 人物穿着（数字人：不用灰色、写长袖）
+    wear = next((l for l in lines if l.startswith("人物穿着") or (l.startswith("人物：") and "穿" in l)), "")
+    if mode == "数字人" and wear:
+        body = wear.split("下身")[0]
+        if re.search(r"(浅|深)?灰色", body):
+            errs.append("数字人模式：上衣/内搭不能用灰色（原图灰 T 恤会被带进来）")
+        if "长袖" not in wear and "羽绒服" not in wear:
+            warns.append("数字人模式：内搭没写明“长袖”")
+
+    # 5 分段
+    segs = []
+    for l in lines:
+        m = SEG_RE.match(l)
+        if m:
+            segs.append((float(m.group(1)), float(m.group(2)), m.group(3)))
+    if not segs:
+        errs.append("没有分段动作（0-2.5秒：……）")
+    else:
+        total = segs[-1][1]
+        limit = 6 if total > 10 else 4
+        if len(segs) > limit:
+            errs.append(f"{int(total)} 秒最多 {limit} 段，现在 {len(segs)} 段（236）")
+        if segs[0][0] != 0:
+            errs.append("第一段不是从 0 秒开始")
+        for a, b in zip(segs, segs[1:]):
+            if a[1] != b[0]:
+                errs.append(f"分段不连续：{a[1]:g} 秒 ≠ {b[0]:g} 秒")
+        if total not in (10, 15):
+            warns.append(f"总时长 {total:g} 秒，不是 10 或 15 秒")
+        if "那一刻" not in segs[-1][2] and "视频结束" not in segs[-1][2]:
+            errs.append("最后一段没写“……的那一刻，视频结束”")
+        for a, b, t in segs:
+            if b - a < 2 and re.search(r"穿上|脱下|袖子", t) and "袖子自然" not in t:
+                warns.append(f"{a:g}-{b:g}秒：穿脱衣服至少给 3.5 秒")
+        # 拉链顺序：拉上以后不能再翻前襟
+        zipped_at = None
+        for i, (a, b, t) in enumerate(segs):
+            if ZIPUP_RE.search(t) and zipped_at is None:
+                zipped_at = i
+            if FLIP_RE.search(t) and zipped_at is not None and i > zipped_at:
+                errs.append(f"{a:g}-{b:g}秒：拉链拉上以后又翻前襟，会穿模（168/169/170）")
+            if FLIP_RE.search(t) and i > 0 and not ("敞开" in t or UNZIP_RE.search(segs[i - 1][2]) or UNZIP_RE.search(t)):
+                warns.append(f"{a:g}-{b:g}秒：翻前襟这段没写明外套是敞开的")
+        # 拉到下巴但不戴帽子
+        if re.search(r"往上拉到下巴", prompt) and "戴到头上" not in prompt and "帽子" in prompt and "没有帽子" not in prompt:
+            warns.append("拉链拉到下巴但没戴帽子：带帽款会把帽子顶起来，不戴帽只拉到胸口（236）")
+
+    # 6 禁用词
+    for word, why in BANNED.items():
+        if word == "<":
+            if re.search(r"<[^>]{1,20}>", prompt):
+                errs.append(why)
+        elif word in prompt:
+            errs.append(f"出现“{word}”：{why}")
+    if re.search(r"(?<!没有)慢动作", prompt.replace("没有慢动作", "")):
+        errs.append("出现“慢动作”")
+
+    # 7 口袋
+    if ITEM_INTO_POCKET.search(prompt):
+        errs.append("出现往口袋里放东西的动作（装手机已全面禁用，282–317）")
+    for sent in re.split(r"[。；]", prompt):
+        if "翻开的那一面" in sent and "口袋" in sent:
+            errs.append("写内里的句子里出现“口袋”，会凭空多出口袋（四色外套）")
+    if "口袋" in prompt and "不多出别的口袋" not in prompt and "只有这" not in prompt:
+        warns.append("约束里没锁口袋数量（“全程不多出别的口袋和拉链”）")
+
+    # 8 文字
+    if "字幕" not in prompt:
+        warns.append("约束里没写“没有字幕、水印”")
+
+    # 9 口播词数
+    vo = re.findall(r"\{([^{}]{20,})\}", prompt)
+    if not vo:
+        errs.append("没找到 {英文口播}")
+    else:
+        n = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’\.-]*", vo[-1]))
+        lo, hi = (32, 36) if segs and segs[-1][1] <= 10 else (48, 55)
+        if not lo <= n <= hi:
+            errs.append(f"口播 {n} 词，应为 {lo}–{hi}")
+    return mode, errs, warns
+
+
+def main(paths):
+    bad = 0
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            for p in split_prompts(f.read()):
+                mode, errs, warns = check(p)
+                title = p.strip().splitlines()[0]
+                status = "✅ 通过" if not errs else f"❌ {len(errs)} 个错误"
+                print(f"\n== {title}（{mode}）{status}")
+                for e in errs:
+                    print("  ❌", e)
+                for w in warns:
+                    print("  ⚠ ", w)
+                bad += bool(errs)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(2)
+    main(sys.argv[1:])

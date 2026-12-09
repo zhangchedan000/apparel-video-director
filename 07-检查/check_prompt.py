@@ -386,6 +386,11 @@ def check(prompt):
         lo, hi = (35, 40) if segs and segs[-1][1] <= 10 else (52, 60)
         if not lo <= n <= hi:
             errs.append(f"口播 {n} 词，应为 {lo}–{hi}")
+        elif segs:
+            # 按 1.3 倍语速（约 4.2 词/秒）和切镜头停顿（约 0.3 秒/次）算目标词数
+            _target = (segs[-1][1] - 0.3 * (len(segs) - 1)) * 4.2
+            if abs(n - _target) > 4:
+                warns.append(f"口播 {n} 词，按 1.3 倍语速和 {len(segs)} 个镜头算约 {_target:.0f} 词更合适（±4）")
     return mode, errs, warns
 
 

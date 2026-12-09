@@ -117,9 +117,10 @@ def check(prompt):
         errs.append("没有分段动作（0-2.5秒：……）")
     else:
         total = segs[-1][1]
-        limit = 6 if total > 10 else 4
+        cut = "硬切" in prompt
+        limit = (9 if total > 10 else 6) if cut else (6 if total > 10 else 4)
         if len(segs) > limit:
-            errs.append(f"{int(total)} 秒最多 {limit} 段，现在 {len(segs)} 段（236）")
+            errs.append(f"{int(total)} 秒最多 {limit} 段（一镜到底 6 / 多段硬切 9），现在 {len(segs)} 段（236）")
         if segs[0][0] != 0:
             errs.append("第一段不是从 0 秒开始")
         for a, b in zip(segs, segs[1:]):

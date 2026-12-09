@@ -122,6 +122,10 @@ def check(prompt):
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
 
+    if "红色拉链暗袋" in prompt and re.search(r"左边前襟里[^。；]{0,10}红色|左手捏着左边前襟[^。；]{0,30}红色", prompt):
+        errs.append("CLAW 红色暗袋在右边前襟（穿的人的右手边），不是左边（351 两边都长出暗袋）")
+    if re.search(r"从头顶到胸口的近景", prompt) and "头顶离画面上沿" not in prompt:
+        warns.append("近景“从头顶到胸口”会被切在鼻子 / 嘴（351）；写“头顶离画面上沿只留一小段空”")
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):

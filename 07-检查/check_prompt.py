@@ -88,6 +88,8 @@ def check(prompt):
         body = re.sub(r"[浅深]?灰色款", "", body)  # 产品本身是灰色款不算，只查内搭
         if re.search(r"(浅|深)?灰色", body):
             errs.append("数字人模式：上衣/内搭不能用灰色（原图灰 T 恤会被带进来）")
+        if re.search(r"毛衣|针织|燕麦色|米白|浅灰", body):
+            errs.append("内搭用了毛衣/针织/浅色，会贴肚子显肚脐（344），改成深色宽松厚卫衣")
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
 

@@ -147,6 +147,20 @@ def check(prompt):
     for _l in _segs0:
         if re.search(r"镜头[^。；]{0,8}(摇|推|拉)[^。；]*(帽子|前襟|下摆)", _l):
             errs.append("运镜句里提到了衣服部位，那个部位会自己动（346 帽子立起来）：" + _l[:14])
+    # 12-09 晚 全量补漏
+    if re.search(r"拉到(胸口|下巴|领口)", prompt) and "拉链头" in prompt and "只有一个拉链头" not in prompt:
+        warns.append("主拉链没写“前面这条拉链只有一个拉链头”，会多出拉链头（356）")
+    _hood_i = next((i for i,l in enumerate(_segs0) if re.search(r"戴到头上|戴上帽子", l)), None)
+    _zip_i = next((i for i,l in enumerate(_segs0) if re.search(r"拉到下巴|拉到领口", l)), None)
+    if _hood_i is not None and _zip_i is not None and _hood_i < _zip_i:
+        warns.append("先戴帽子后拉拉链：穿衣顺序反了，拉链会在帽子底下乱跳（356）；先拉拉链再戴帽子收帽绳")
+    if re.search(r"中景", prompt) and not re.search(r"五分之一|五分之二|构图：", prompt):
+        warns.append("中景没写比例（头在最上 1/5、外套胸口在 2/5、下沿在腰带），会被拍宽、产品偏低（351）")
+    if re.search(r"转一下|侧过身|侧转", prompt) and not re.search(r"\d+度|四十五度|三十度|大约[^。；]{0,4}度", prompt):
+        warns.append("转身没写幅度（“往右转大约四十五度”），转得太小看不到侧面（351）")
+    for _l in _segs0:
+        if "侧光" in _l and re.search(r"中景|全身|对着镜头说话", _l):
+            warns.append("有人身体的镜头用了侧光，会把肚子起伏照出来（344）；侧光只用在无人身体的特写：" + _l[:12])
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):

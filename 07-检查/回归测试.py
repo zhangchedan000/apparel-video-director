@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""回归测试：每条翻车提示词，检查脚本都必须报出当时的问题。
+用法：python3 07-检查/回归测试.py
+新的翻车：把提示词存进 08-测试记录/回归样本/，在下面 CASES 里加一行（文件名 → 必须出现的关键词）。"""
+import subprocess, sys, os
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CASES = {
+    "344-雪地松林.txt": ["毛衣", "神态", "侧光"],
+    "345-户外用品店.txt": ["胸口到胯部", "只露出脸", "毛衣", "神态"],
+    "346-平铺到上身.txt": ["两边前襟", "拉链敞开", "运镜句", "推近", "没有人脸", "质感", "结束状态"],
+    "351-滑雪场.txt": ["红色暗袋", "头顶到胸口", "视觉中心写成了画面正中间", "比例", "幅度"],
+    "354-全局视觉中心版.txt": ["没有开口", "道具里不写手机", "复述动作", "没写放下", "手边", "特写 / 近景没写外套拉链状态"],
+    "356-冰场.txt": ["帽子状态", "对着镜头说话", "起始状态", "空着", "只有一个拉链头", "先戴帽子"],
+    "334-T1第一版.txt": ["镜头跟着", "推 / 拉镜头"],
+}
+fail = 0
+for f, keys in CASES.items():
+    out = subprocess.run([sys.executable, os.path.join(BASE, "07-检查/check_prompt.py"), os.path.join(BASE, "08-测试记录/回归样本", f)], capture_output=True, text=True).stdout
+    miss = [k for k in keys if k and k not in out]
+    print(("✅ " if not miss else "❌ ") + f + ("" if not miss else "  没拦住：" + "、".join(miss)))
+    fail += bool(miss)
+sys.exit(1 if fail else 0)

@@ -105,8 +105,16 @@ def check(prompt):
             errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
         if "看着镜头" not in prompt:
             errs.append("没写眼神（“眼睛看着镜头”），人会面无表情、不交流（346）")
-        if "人物神态：" not in prompt:
-            errs.append("没加固定句「人物神态」（嘴角微扬、点头、眨眼、眼睛跟着手），人会木或诡异（346）")
+        _mood = (re.search(r"人物神态：[^\n]*", prompt) or [""])[0] if re.search(r"人物神态：[^\n]*", prompt) else ""
+        if not _mood:
+            errs.append("没写“人物神态：……”（设计层：按场景和脚本现写，用身体细节），人会木或诡异（346）")
+        else:
+            _cues = len(re.findall(r"眼|嘴角|笑|点头|头|眉|语气|肩", _mood))
+            if _cues < 3:
+                warns.append("人物神态写得太少：至少写表情、眼神、语气里的 2–3 样身体细节（设计层）")
+            OLD_MOOD = "他说话时表情自然放松，嘴角微微上扬，说到满意的地方轻轻笑一下；头部有细微自然的动作，偶尔轻轻点一下头"
+            if OLD_MOOD in _mood:
+                warns.append("人物神态照抄了例句：神态是设计层，按这条的场景和台词现写，别每条一样（12-09 晚）")
         for w in ("兴奋", "大笑", "惊讶", "一直笑", "一直瞪"):
             if w in prompt:
                 errs.append(f"写了“{w}”：表情会做过头、显得诡异；用固定句「人物神态」（12-09）")

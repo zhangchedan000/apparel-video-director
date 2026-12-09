@@ -6,7 +6,7 @@
 输出每条的 ❌ 错误 / ⚠ 提醒；有错误时退出码为 1。
 规则来源：06-踩坑记录/踩坑清单.md、02-模板/固定句.md。新坑能用规则判断的，加到 CHECKS 里。
 """
-import re
+import re, os
 import sys
 
 RHYTHM = "节奏：人物动作约1.2倍速，干脆利落，全片没有慢动作；口播约1.3倍语速，语速偏快，说话不停顿。"
@@ -161,6 +161,52 @@ def check(prompt):
     for _l in _segs0:
         if "侧光" in _l and re.search(r"中景|全身|对着镜头说话", _l):
             warns.append("有人身体的镜头用了侧光，会把肚子起伏照出来（344）；侧光只用在无人身体的特写：" + _l[:12])
+
+    # ===== 12-09 晚 全量台账补漏（口播 / 不重复 / 季节 / 颜色 / 时长 / 否定句）=====
+    _vo = (re.search(r"\{([^{}]{20,})\}", prompt) or [None, ""])[1] if re.search(r"\{([^{}]{20,})\}", prompt) else ""
+    if _vo:
+        if re.search(r"half off|first thirty|thirty spots|50% off", _vo, re.I):
+            warns.append("口播写了折扣 / 名额（前三十半价）：必须是店里真实在做的活动，否则是虚假紧迫感（FTC）；没活动就用橙色购物车 CTA")
+        if not re.search(r"orange cart|shopping cart", _vo, re.I):
+            warns.append("CTA 没点名橙色购物车（“Tap the orange cart…”）（口播脚本方法）")
+        if re.search(r"\bHere's the|\bNow on the body|\bThis jacket features", _vo):
+            errs.append("口播是解说腔（Here's… / Now on the body…），会变第三人称旁白（346）；改第一人称、像跟朋友说")
+        if re.search(r"I've (been )?wear|I wore|all winter long|my wife|I bought", _vo, re.I):
+            warns.append("口播编了个人经历（I've been wearing…），数字人说亲身经历有虚假证言风险；只说看得见的事实")
+        if "?" in _vo and re.search(r"(cart|link)[^?]*$", _vo, re.I) and re.search(r"\?[^?]*$", _vo.split(".")[-2] if "." in _vo else ""):
+            pass
+    if re.search(r"原图[^。；]{0,8}(不要|不穿|去掉)", prompt):
+        errs.append("写了“原图衣服不要”这类否定句：只正面写他穿了什么（用户 12-08）")
+    # 关键动作时长
+    for _l in _segs0:
+        _mm = SEG_RE.match(_l); _d = float(_mm.group(2)) - float(_mm.group(1))
+        if re.search(r"拉到胸口|拉到下巴|装进口袋|翻开一个手掌宽|翻卷到小腿", _l) and _d < 2:
+            warns.append(f"关键动作（拉拉链 / 装手机 / 翻前襟 / 翻裤脚）只给了 {_d:g} 秒，切点会后移把它吃掉（354）；给 ≥2.5 秒：" + _l[:10])
+    # 视觉冲击：场景里要有饱和色道具
+    _scene = (re.search(r"场景：[^\n]*", prompt) or [""])[0] if re.search(r"场景：[^\n]*", prompt) else ""
+    if _scene and len(re.findall(r"红色|黄色|橙色|蓝绿|亮红|亮黄|酒红|绿色|蓝色", _scene)) < 2:
+        warns.append("场景里饱和色道具太少（视觉冲击规则：1–2 组和季节 / 产品配套的饱和色道具 + 白底或蓝天）")
+    # 季节对上产品
+    if "马甲" in prompt and re.search(r"大雪|暴雪|结冰|冰湖|零下", prompt):
+        warns.append("马甲适合秋天到初冬，不放大雪 / 冰湖（产品卡适合季节）")
+    # 不重复：和测试记录里同产品最近 3 条比场景 / 钩子 / CTA
+    try:
+        import csv as _csv
+        _log = list(_csv.DictReader(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "08-测试记录", "测试记录.csv"), encoding="utf-8")))
+        _prod = None
+        for _k in ("四色连帽外套", "CLAW毛里外套", "男款加绒运动裤", "加绒马甲"):
+            if (_k == "四色连帽外套" and "连帽外套" in title and "毛里" not in title) or (_k == "CLAW毛里外套" and "毛里" in title) or (_k == "男款加绒运动裤" and "运动裤" in title) or (_k == "加绒马甲" and "马甲" in title):
+                _prod = _k
+        _no = (re.search(r"方案(\d+)", title) or [None, ""])[1]
+        if _prod:
+            _recent = [r for r in _log if r.get("产品") == _prod and r.get("方案号") != _no][-3:]
+            for r in _recent:
+                if r.get("CTA") and _vo and r["CTA"].strip().lower() in _vo.lower():
+                    warns.append(f"CTA 和最近的方案{r.get('方案号')}重复（不重复规则）")
+                if r.get("场景") and r["场景"][:4] and r["场景"][:4] in _scene:
+                    warns.append(f"场景和最近的方案{r.get('方案号')}（{r['场景']}）可能重复（不重复规则）")
+    except Exception as _e:
+        pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):

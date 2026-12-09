@@ -77,8 +77,16 @@ def check(prompt):
         errs.append("缺颜色固定句")
     if SOLID not in prompt:
         errs.append("缺“动作做完整、做扎实”固定句")
-    if VOICE not in prompt:
+    DUB = "无口播" in prompt or "配音版" in title
+    if DUB:
+        if "声音：无口播" not in prompt:
+            errs.append("后期配音版：声音段写“声音：无口播，无背景音乐，只有很轻的环境声。”")
+        if "不说话" not in prompt:
+            errs.append("后期配音版：要写“他全程不说话”，不然会对口型 / 张嘴")
+    elif VOICE not in prompt:
         errs.append("声音段不是领夹麦定稿原句（12-03）")
+    if not DUB and "没有画外旁白" not in prompt:
+        errs.append("约束缺“口播全程是他本人对着镜头说的，嘴型和台词对上，没有画外旁白”（345/346/356 变旁白）")
     if "衣服上没有吊牌" not in prompt:
         warns.append("没写“衣服上没有吊牌”")
     if "不穿短裤，不光脚" not in prompt:
@@ -115,7 +123,7 @@ def check(prompt):
             warns.append("“镜头固定”写了3次以上：固定没问题，但确认每段是按构图需要选的，不是机械套用")
         if "一双手" in prompt:
             warns.append("写了“一双手”：要写清楚哪只手抓哪一边，否则另一边会自己打开（346）")
-        if "对着镜头说话" not in prompt:
+        if "对着镜头说话" not in prompt and not DUB:
             errs.append("没写“对着镜头说话”，口播会变成画外旁白（346）")
         if "阴天" in prompt:
             warns.append("用了阴天，画面容易素；优先晴天（视觉冲击规则）")
@@ -176,6 +184,22 @@ def check(prompt):
             warns.append("口播编了个人经历（I've been wearing…），数字人说亲身经历有虚假证言风险；只说看得见的事实")
         if "?" in _vo and re.search(r"(cart|link)[^?]*$", _vo, re.I) and re.search(r"\?[^?]*$", _vo.split(".")[-2] if "." in _vo else ""):
             pass
+    try:
+        import csv as _csv2
+        _vf = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "08-测试记录", "已出口播.csv")
+        if _vo and os.path.exists(_vf):
+            def _grams(t):
+                w = re.findall(r"[a-z']+", t.lower()); return set(zip(w, w[1:], w[2:]))
+            g = _grams(_vo); _no2 = (re.search(r"方案(\d+)", title) or [None, ""])[1]
+            for r in list(_csv2.DictReader(open(_vf, encoding="utf-8")))[-30:]:
+                if r["方案"] == _no2: continue
+                h = _grams(r["口播"])
+                if g and len(g & h) / len(g) > 0.3:
+                    warns.append(f"口播和方案{r['方案']}重复度 {len(g & h)*100//len(g)}%（口播也要不重复，按卖点和镜头顺序重写）")
+                if _vo.split(".")[0].strip().lower() == r["口播"].split(".")[0].strip().lower():
+                    warns.append(f"开头钩子和方案{r['方案']}一模一样")
+    except Exception:
+        pass
     if re.search(r"原图[^。；]{0,8}(不要|不穿|去掉)", prompt):
         errs.append("写了“原图衣服不要”这类否定句：只正面写他穿了什么（用户 12-08）")
     # 关键动作时长
@@ -293,7 +317,7 @@ def check(prompt):
             continue
         if _hood_on and not re.search(r"帽子|帽绳", _l):
             errs.append("帽子戴上以后，这个镜头没写帽子状态，会掉（356）：" + _l[:12])
-        if re.search(r"中景|全身|头顶", _l) and "对着镜头说话" not in _l and "说完最后一句" not in _l:
+        if not DUB and re.search(r"中景|全身|头顶", _l) and "对着镜头说话" not in _l and "说完最后一句" not in _l:
             errs.append("这个镜头看得到脸，但没写“他对着镜头说话”，会变旁白（345/356）：" + _l[:12])
     for _l in _segs:
         if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
@@ -345,7 +369,9 @@ def check(prompt):
 
     # 9 口播词数
     vo = re.findall(r"\{([^{}]{20,})\}", prompt)
-    if not vo:
+    if DUB:
+        vo = []
+    elif not vo:
         errs.append("没找到 {英文口播}")
     else:
         n = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’\.-]*", vo[-1]))

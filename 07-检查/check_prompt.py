@@ -180,7 +180,11 @@ def check(prompt):
     if re.search(r"(?<!没有)慢动作", prompt.replace("没有慢动作", "")):
         errs.append("出现“慢动作”")
 
-    # 7 口袋
+    # 7 口袋（12-09 晚：默认用拉链上下来回拉展示口袋；装手机时同一只手不能既拿手机又拉拉链）
+    if re.search(r"道具：[^\n]*手机", prompt):
+        errs.append("装手机：道具里不写手机（已验证整包没有这句；写了会手机凭空出现 / 装两次，方案16/30 实测）")
+    if "外套侧袋" in prompt and re.search(r"装进手机[^。；]{0,12}只做一次|拉开拉链、装进手机", prompt):
+        errs.append("外套装手机：约束里不复述动作，只写“外套侧袋里面是黑色口袋布”（方案16 实测）")
     if ITEM_INTO_POCKET.search(prompt):
         if "把手机装进口袋" not in prompt:
             errs.append("装手机没用已验证写法（“展示把手机装进口袋”，见 04-动作库）")
@@ -188,8 +192,8 @@ def check(prompt):
             errs.append("装手机写了左手递右手（282–317 翻车写法）")
         if "口袋布" not in prompt:
             errs.append("装手机缺“黑色口袋布”")
-        if "只做一次" not in prompt:
-            warns.append("约束缺“拉开拉链→装进手机→拉上拉链只做一次”")
+        if "运动裤" in prompt and "外套侧袋" not in prompt and "只做一次" not in prompt:
+            warns.append("裤子装手机：约束写“拉开→装进→拉上只做一次”（方案30 整包）")
     for sent in re.split(r"[。；]", prompt):
         if "翻开的那一面" in sent and "口袋" in sent:
             errs.append("写内里的句子里出现“口袋”，会凭空多出口袋（四色外套）")

@@ -181,6 +181,10 @@ def check(prompt):
         errs.append("出现“慢动作”")
 
     # 7 口袋（12-09 晚：默认用拉链上下来回拉展示口袋；装手机时同一只手不能既拿手机又拉拉链）
+    _segs = [l for l in prompt.split("\n") if SEG_RE.match(l)]
+    for _l in _segs:
+        if "装进口袋" in _l and not ("拉上" in _l or "拉到顶端" in _l):
+            errs.append("装手机：拉开、装进、拉上要在同一个镜头里写完，拆开会来回拉好几次（12-09 晚）")
     if re.search(r"道具：[^\n]*手机", prompt):
         errs.append("装手机：道具里不写手机（已验证整包没有这句；写了会手机凭空出现 / 装两次，方案16/30 实测）")
     if "外套侧袋" in prompt and re.search(r"装进手机[^。；]{0,12}只做一次|拉开拉链、装进手机", prompt):

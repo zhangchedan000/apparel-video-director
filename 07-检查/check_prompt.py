@@ -198,8 +198,8 @@ def check(prompt):
                 errs.append("口袋拉开的那个镜头里要写“袋口里面露出的是黑色口袋布”，不然袋口会长绒（12-09 晚）")
             if "口袋布" not in _con:
                 errs.append("约束里要写“袋口里面是黑色口袋布”（12-09 晚）")
-        if "装进口袋" in _l and "一开始是拉上的" not in _l:
-            errs.append("装手机没写起始状态“口袋拉链一开始是拉上的”，模型会从已拉开开始、跳步再重复装（354）")
+        if "装进口袋" in _l and not re.search(r"一开始是拉(上|开)的", _l):
+            errs.append("装手机没写起始状态“口袋拉链一开始是拉上的 / 拉开的”，模型会从已拉开开始、跳步再重复装（354）")
         if "装进口袋" in _l and "空着" not in _l:
             errs.append("装手机没写手的结束状态“右手空着从口袋里拿出来”，会装两次（354）")
         if "装进口袋" in _l and not ("拉上" in _l or "拉到顶端" in _l):

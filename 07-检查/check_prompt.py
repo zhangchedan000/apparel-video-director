@@ -101,8 +101,8 @@ def check(prompt):
                 errs.append(f"写了“{w}”：表情会做过头、显得诡异；用固定句「人物神态」（12-09）")
         if re.search(r"肚脐", prompt) or prompt.count("肚子") > 1:
             errs.append("肚子 / 肚脐描述过多，会把肚脐招出来；最多一句（12-09 用户定）")
-        if "手持" not in prompt:
-            warns.append("没写手机手持的细微晃动，镜头会生硬（346）")
+        if re.search(r"镜头跟着(往|移|下|上)|镜头追着", prompt):
+            errs.append("写了“镜头跟着往下/追着”：视觉中心靠构图摆好，镜头不追着动，否则太晃（T1）")
         if "面部稳定" not in prompt:
             warns.append("没写“人物面部稳定不变形”（官方建议）")
         if prompt.count("镜头固定") >= 3:

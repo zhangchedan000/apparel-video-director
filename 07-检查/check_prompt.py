@@ -92,6 +92,10 @@ def check(prompt):
             errs.append("内搭用了毛衣/针织/浅色，会贴肚子显肚脐（344），改成深色宽松厚卫衣")
         if "只露出脸" not in wear:
             errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
+        if "一双手" in prompt:
+            warns.append("写了“一双手”：要写清楚哪只手抓哪一边，否则另一边会自己打开（346）")
+        if "对着镜头说话" not in prompt:
+            errs.append("没写“对着镜头说话”，口播会变成画外旁白（346）")
         if "阴天" in prompt:
             warns.append("用了阴天，画面容易素；优先晴天（视觉冲击规则）")
         if "长袖" not in wear and "羽绒服" not in wear:

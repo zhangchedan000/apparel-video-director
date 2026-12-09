@@ -106,7 +106,7 @@ def check(prompt):
         if "面部稳定" not in prompt:
             warns.append("没写“人物面部稳定不变形”（官方建议）")
         if prompt.count("镜头固定") >= 3:
-            warns.append("“镜头固定”写了3次以上，画面会生硬；改成手机手持的轻微晃动")
+            warns.append("“镜头固定”写了3次以上：固定没问题，但确认每段是按构图需要选的，不是机械套用")
         if "一双手" in prompt:
             warns.append("写了“一双手”：要写清楚哪只手抓哪一边，否则另一边会自己打开（346）")
         if "对着镜头说话" not in prompt:

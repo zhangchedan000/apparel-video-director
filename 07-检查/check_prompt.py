@@ -186,6 +186,10 @@ def check(prompt):
     _scene = (re.search(r"场景：[^\n]*", prompt) or [""])[0] if re.search(r"场景：[^\n]*", prompt) else ""
     if _scene and len(re.findall(r"红色|黄色|橙色|蓝绿|亮红|亮黄|酒红|绿色|蓝色", _scene)) < 2:
         warns.append("场景里饱和色道具太少（视觉冲击规则：1–2 组和季节 / 产品配套的饱和色道具 + 白底或蓝天）")
+    # 核心只有展示产品：剧情 / 干活类动作提醒
+    _plot = re.findall(r"劈柴|铲雪|扫雪|喂鸟|搬箱|修车|刮冰|缠灯|浇水|堆雪人|拖垃圾桶|撒盐|换灯泡|开车|做饭|遛狗|喝咖啡|打电话|推车", prompt)
+    if _plot:
+        warns.append("出现剧情 / 干活动作（" + "、".join(sorted(set(_plot))) + "）：核心只有展示产品，和展示无关的动作不写（第一原则）")
     # 季节对上产品
     if "马甲" in prompt and re.search(r"大雪|暴雪|结冰|冰湖|零下", prompt):
         warns.append("马甲适合秋天到初冬，不放大雪 / 冰湖（产品卡适合季节）")

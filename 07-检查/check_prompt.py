@@ -9,10 +9,10 @@
 import re
 import sys
 
-RHYTHM = "节奏：人物动作约1.1倍速，干脆利落，全片没有慢动作；口播约1.2倍语速，语速偏快，说话不停顿。"
+RHYTHM = "节奏：人物动作约1.2倍速，干脆利落，全片没有慢动作；口播约1.3倍语速，语速偏快，说话不停顿。"
 COLOR = "画面明亮通透，颜色真实饱满，黑色深、白色干净，不发灰，写实，像手机拍的真实视频"
 SOLID = "每个动作都做完整、做扎实"
-VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.2倍语速；声音像戴着领夹麦克风录的，贴近、清楚，"
+VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像戴着领夹麦克风录的，贴近、清楚，"
          "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，他低头、弯腰还是侧身，都不变大变小，不带回声；"
          "台词写在{}里；无背景音乐。")
 BANNED = {
@@ -52,8 +52,8 @@ def check(prompt):
     title = lines[0] if lines else ""
 
     # 1 标题
-    if not re.match(r"^方案\d+-[^-（(]+-[^（(]+$", title):
-        errs.append(f"标题格式应为“方案X-名称-产品”，不加括号：{title}")
+    if not re.match(r"^方案\d+-[^-（(]+-[^（(]+-\d+秒$", title):
+        errs.append(f"标题格式应为“方案X-名称-产品-N秒”，不加括号：{title}")
 
     # 2 参考图块与模式
     ref = next((l for l in lines if l.startswith("参考图")), "")
@@ -164,7 +164,7 @@ def check(prompt):
         errs.append("没找到 {英文口播}")
     else:
         n = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’\.-]*", vo[-1]))
-        lo, hi = (32, 36) if segs and segs[-1][1] <= 10 else (48, 55)
+        lo, hi = (35, 40) if segs and segs[-1][1] <= 10 else (52, 60)
         if not lo <= n <= hi:
             errs.append(f"口播 {n} 词，应为 {lo}–{hi}")
     return mode, errs, warns

@@ -183,6 +183,16 @@ def check(prompt):
     # 7 口袋（12-09 晚：默认用拉链上下来回拉展示口袋；装手机时同一只手不能既拿手机又拉拉链）
     _segs = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     _con = prompt.split("约束：")[-1] if "约束：" in prompt else ""
+    # 12-09 晚 356：每个镜头写帽子状态、全身也要对着镜头说话
+    _hood_on = False
+    for _l in _segs:
+        if re.search(r"戴到头上|戴上帽子", _l):
+            _hood_on = True
+            continue
+        if _hood_on and not re.search(r"帽子|帽绳", _l):
+            errs.append("帽子戴上以后，这个镜头没写帽子状态，会掉（356）：" + _l[:12])
+        if re.search(r"中景|全身|头顶", _l) and "对着镜头说话" not in _l and "说完最后一句" not in _l:
+            errs.append("这个镜头看得到脸，但没写“他对着镜头说话”，会变旁白（345/356）：" + _l[:12])
     for _l in _segs:
         if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
             warns.append("这段抬起 / 举起了手臂或东西，但同一句没写放下（354 手臂一直举着很僵）：" + _l[:12])

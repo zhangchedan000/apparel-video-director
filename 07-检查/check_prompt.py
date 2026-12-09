@@ -94,8 +94,17 @@ def check(prompt):
             errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
         if "看着镜头" not in prompt:
             errs.append("没写眼神（“眼睛看着镜头”），人会面无表情、不交流（346）")
-        if "笑" not in prompt:
-            warns.append("没写表情（笑着、兴奋），人会像模特一样木（346）")
+        if "人物神态：" not in prompt:
+            errs.append("没加固定句「人物神态」（嘴角微扬、点头、眨眼、眼睛跟着手），人会木或诡异（346）")
+        for w in ("兴奋", "大笑", "惊讶", "一直笑", "一直瞪"):
+            if w in prompt:
+                errs.append(f"写了“{w}”：表情会做过头、显得诡异；用固定句「人物神态」（12-09）")
+        if re.search(r"肚脐", prompt) or prompt.count("肚子") > 1:
+            errs.append("肚子 / 肚脐描述过多，会把肚脐招出来；最多一句（12-09 用户定）")
+        if "手持" not in prompt:
+            warns.append("没写手机手持的细微晃动，镜头会生硬（346）")
+        if "面部稳定" not in prompt:
+            warns.append("没写“人物面部稳定不变形”（官方建议）")
         if prompt.count("镜头固定") >= 3:
             warns.append("“镜头固定”写了3次以上，画面会生硬；改成手机手持的轻微晃动")
         if "一双手" in prompt:
@@ -106,6 +115,15 @@ def check(prompt):
             warns.append("用了阴天，画面容易素；优先晴天（视觉冲击规则）")
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
+
+    # 4.5 视觉中心：除最后一段外，每段都要写（12-09）
+    seg_lines = [l for l in lines if SEG_RE.match(l)]
+    if seg_lines:
+        miss = [SEG_RE.match(l).group(1) + "-" + SEG_RE.match(l).group(2) for l in seg_lines[:-1] if "视觉中心" not in l]
+        if miss:
+            warns.append("这些段没写视觉中心：" + "、".join(miss) + " 秒（每个镜头按脚本定，写“视觉中心是X，在画面正中间稍微偏上”）")
+        if re.search(r"胸口到胯部", prompt):
+            errs.append("景别写了“胸口到胯部”，会切掉脸、口播变旁白（345）；中景写“从头顶到腰”")
 
     # 5 分段
     segs = []
@@ -131,7 +149,7 @@ def check(prompt):
         if "那一刻" not in segs[-1][2] and "视频结束" not in segs[-1][2]:
             errs.append("最后一段没写“……的那一刻，视频结束”")
         for a, b, t in segs:
-            if b - a < 2 and re.search(r"穿上|脱下|袖子", t) and "袖子自然" not in t:
+            if b - a < 2 and re.search(r"穿上|脱下|套进袖子|伸进袖子", t):
                 warns.append(f"{a:g}-{b:g}秒：穿脱衣服至少给 3.5 秒")
         # 拉链顺序：拉上以后不能再翻前襟
         zipped_at = None

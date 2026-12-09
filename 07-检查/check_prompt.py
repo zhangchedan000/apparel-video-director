@@ -92,6 +92,12 @@ def check(prompt):
             errs.append("内搭用了毛衣/针织/浅色，会贴肚子显肚脐（344），改成深色宽松厚卫衣")
         if "只露出脸" not in wear:
             errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
+        if "看着镜头" not in prompt:
+            errs.append("没写眼神（“眼睛看着镜头”），人会面无表情、不交流（346）")
+        if "笑" not in prompt:
+            warns.append("没写表情（笑着、兴奋），人会像模特一样木（346）")
+        if prompt.count("镜头固定") >= 3:
+            warns.append("“镜头固定”写了3次以上，画面会生硬；改成手机手持的轻微晃动")
         if "一双手" in prompt:
             warns.append("写了“一双手”：要写清楚哪只手抓哪一边，否则另一边会自己打开（346）")
         if "对着镜头说话" not in prompt:

@@ -126,6 +126,14 @@ def check(prompt):
         errs.append("CLAW 红色暗袋在右边前襟（穿的人的右手边），不是左边（351 两边都长出暗袋）")
     if re.search(r"从头顶到胸口的近景", prompt) and "头顶离画面上沿" not in prompt:
         warns.append("近景“从头顶到胸口”会被切在鼻子 / 嘴（351）；写“头顶离画面上沿只留一小段空”")
+    if re.search(r"把两边前襟[^。；]{0,10}翻开", prompt) and not re.search(r"左手[^。；]{0,8}左边前襟[^。；]{0,20}右手[^。；]{0,8}右边前襟", prompt):
+        errs.append("“把两边前襟翻开”没写清左右手各抓一边，会有一边没手自己打开（346）；平铺建议起始就摊开")
+    for _m in re.finditer(r"拉到(胸口|下巴|领口)[^。；]*", prompt):
+        if "停" not in _m.group(0) and "拉链头一直" not in prompt:
+            warns.append("拉拉链没写结束状态（“拉到X就停住”+停住后的样子），后面会自己再拉（346/351）：" + _m.group(0)[:14])
+            break
+    if re.search(r"长毛的大特写|毛面特写|绒的特写|长毛特写", prompt) and "根根分明" not in prompt and "一根根分明" not in prompt:
+        warns.append("毛 / 绒特写没加“毛面质感句”，看着假（346）")
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):

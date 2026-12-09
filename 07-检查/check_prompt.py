@@ -208,8 +208,11 @@ def check(prompt):
     except Exception as _e:
         pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
+    _has_global = "构图：全片所有镜头的视觉中心" in prompt
+    if not _has_global:
+        warns.append("缺固定句 4b「全局构图规则」（v4：全局管位置，镜头里只写“视觉中心是X”）")
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
-        if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):
+        if "正中间" in _m.group(0) and "靠上" not in _m.group(0) and "偏上" not in _m.group(0) or (not _has_global and "靠上" not in _m.group(0) and "偏上" not in _m.group(0)):
             errs.append("视觉中心写成了画面正中间：要写“在画面中轴线上、比画面中心稍微靠上的位置”（用户 12-09）：" + _m.group(0)[:20])
     for _m in re.finditer(r"视觉中心是([^，。]*)", prompt):
         if re.search(r"脸和|和他的脸", _m.group(1)):

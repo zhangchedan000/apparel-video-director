@@ -90,6 +90,10 @@ def check(prompt):
             errs.append("数字人模式：上衣/内搭不能用灰色（原图灰 T 恤会被带进来）")
         if re.search(r"毛衣|针织|燕麦色|米白|浅灰", body):
             errs.append("内搭用了毛衣/针织/浅色，会贴肚子显肚脐（344），改成深色宽松厚卫衣")
+        if "只露出脸" not in wear:
+            errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
+        if "阴天" in prompt:
+            warns.append("用了阴天，画面容易素；优先晴天（视觉冲击规则）")
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
 

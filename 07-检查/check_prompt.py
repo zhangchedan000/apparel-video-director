@@ -134,6 +134,19 @@ def check(prompt):
             break
     if re.search(r"长毛的大特写|毛面特写|绒的特写|长毛特写", prompt) and "根根分明" not in prompt and "一根根分明" not in prompt:
         warns.append("毛 / 绒特写没加“毛面质感句”，看着假（346）")
+    if re.search(r"平铺", prompt) and re.search(r"拉链敞开", prompt) and not re.search(r"完全分开|已经翻开|摊开平", prompt):
+        errs.append("平铺起始状态只写了“拉链敞开”，会被画成拉上的再自己打开（346）；写成静止画面：“拉链完全分开，两边前襟已经翻开平铺在桌上”")
+    if re.search(r"推近成特写|推近到[^。；]{0,10}特写|往[^。；]{0,8}推近", prompt):
+        warns.append("镜头内“推近成特写”会被做成硬切或生硬（346/T1）；直接另写一个特写镜头")
+    _segs0 = [l for l in prompt.split("\n") if SEG_RE.match(l)]
+    if _segs0:
+        _m0 = SEG_RE.match(_segs0[0])
+        _dur0 = float(_m0.group(2)) - float(_m0.group(1))
+        if re.search(r"没有人|只有一双手|俯拍|平铺", prompt.split("0-")[0] + _segs0[0]) and _dur0 > 2:
+            warns.append(f"开头 {_dur0:g} 秒没有人脸，超过 1.5 秒会变旁白、口播一顿一顿（346）")
+    for _l in _segs0:
+        if re.search(r"镜头[^。；]{0,8}(摇|推|拉)[^。；]*(帽子|前襟|下摆)", _l):
+            errs.append("运镜句里提到了衣服部位，那个部位会自己动（346 帽子立起来）：" + _l[:14])
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):

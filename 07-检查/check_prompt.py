@@ -122,12 +122,12 @@ def check(prompt):
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
 
-    # 4.5 视觉中心：除最后一段外，每段都要写（12-09）
+    # 4.5 视觉中心：每段都要写，包括最后一段（12-09）
     seg_lines = [l for l in lines if SEG_RE.match(l)]
     if seg_lines:
-        miss = [SEG_RE.match(l).group(1) + "-" + SEG_RE.match(l).group(2) for l in seg_lines[:-1] if "视觉中心" not in l]
+        miss = [SEG_RE.match(l).group(1) + "-" + SEG_RE.match(l).group(2) for l in seg_lines if "视觉中心" not in l]
         if miss:
-            warns.append("这些段没写视觉中心：" + "、".join(miss) + " 秒（每个镜头按脚本定，写“视觉中心是X，在画面正中间稍微偏上”）")
+            errs.append("这些段没写视觉中心：" + "、".join(miss) + " 秒（每个镜头按脚本定，写“视觉中心是X，在画面正中间稍微偏上”）")
         if re.search(r"胸口到胯部", prompt):
             errs.append("景别写了“胸口到胯部”，会切掉脸、口播变旁白（345）；中景写“从头顶到腰”")
 

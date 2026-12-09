@@ -122,6 +122,10 @@ def check(prompt):
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
 
+    # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
+    for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
+        if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):
+            errs.append("视觉中心写成了画面正中间：要写“在画面中轴线上、比画面中心稍微靠上的位置”（用户 12-09）：" + _m.group(0)[:20])
     # 4.5 视觉中心：每段都要写，包括最后一段（12-09）
     seg_lines = [l for l in lines if SEG_RE.match(l)]
     if seg_lines:

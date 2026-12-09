@@ -126,6 +126,11 @@ def check(prompt):
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "靠上" not in _m.group(0) and "偏上" not in _m.group(0):
             errs.append("视觉中心写成了画面正中间：要写“在画面中轴线上、比画面中心稍微靠上的位置”（用户 12-09）：" + _m.group(0)[:20])
+    for _m in re.finditer(r"视觉中心是([^，。]*)", prompt):
+        if re.search(r"脸和|和他的脸", _m.group(1)):
+            warns.append("视觉中心写了两样东西（“脸和…”）：一个镜头只定一个视觉中心（356）：" + _m.group(0)[:16])
+    if re.search(r"中景", prompt) and "头顶离画面上沿" not in prompt:
+        warns.append("中景没写头顶留空（“头顶离画面上沿只留一小段空”），头上会空一大截、重心掉下去（356）")
     # 4.5 视觉中心：每段都要写，包括最后一段（12-09）
     seg_lines = [l for l in lines if SEG_RE.match(l)]
     if seg_lines:

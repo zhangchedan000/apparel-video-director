@@ -184,6 +184,15 @@ def check(prompt):
     _segs = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     _con = prompt.split("约束：")[-1] if "约束：" in prompt else ""
     for _l in _segs:
+        if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
+            warns.append("这段抬起 / 举起了手臂或东西，但同一句没写放下（354 手臂一直举着很僵）：" + _l[:12])
+        if re.search(r"特写|近景", _l) and re.search(r"外套|前襟|袖", prompt) and "拉链" in prompt and not re.search(r"拉链(敞开|拉在|拉着|已经)|拉到胸口|拉到下巴|拉好", _l) and "拉链头" not in _l:
+            warns.append("特写 / 近景没写外套拉链状态（354 特写里外套自己拉上了）：" + _l[:12])
+    if re.search(r"他(右|左)手边", prompt) and "画面" not in re.search(r"他(右|左)手边[^。；]{0,20}", prompt).group(0):
+        warns.append("写了“他右/左手边”：模型会弄反，写成“在画面X边，也就是他的Y手边”，或让动作不依赖左右（354）")
+    if "从头顶到腰" in prompt and "腰带" not in prompt:
+        warns.append("中景只写“从头顶到腰”会被拍宽（354）；写“画面下沿在腰带的位置”")
+    for _l in _segs:
         if re.search(r"装进口袋|来回拉", _l):
             if "口袋布" not in _l:
                 errs.append("口袋拉开的那个镜头里要写“袋口里面露出的是黑色口袋布”，不然袋口会长绒（12-09 晚）")

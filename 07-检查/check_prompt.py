@@ -132,8 +132,9 @@ def check(prompt):
         if "停" not in _m.group(0) and "拉链头一直" not in prompt:
             warns.append("拉拉链没写结束状态（“拉到X就停住”+停住后的样子），后面会自己再拉（346/351）：" + _m.group(0)[:14])
             break
-    if re.search(r"长毛的大特写|毛面特写|绒的特写|长毛特写", prompt) and "根根分明" not in prompt and "一根根分明" not in prompt:
-        warns.append("毛 / 绒特写没加“毛面质感句”，看着假（346）")
+    for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+        if re.search(r"特写|近景", _l) and re.search(r"长毛|米色绒|绒面", _l) and not re.search(r"根根分明|又密又软", _l):
+            warns.append("毛 / 绒的特写镜头里没写质感句（长毛：一根根分明、毛根密实、毛尖发亮、分开回弹；米色绒：又密又软、细绒毛、按下去陷进去慢慢鼓回来），看着假、没购买欲（346）：" + _l[:12])
     if re.search(r"平铺", prompt) and re.search(r"拉链敞开", prompt) and not re.search(r"完全分开|已经翻开|摊开平", prompt):
         errs.append("平铺起始状态只写了“拉链敞开”，会被画成拉上的再自己打开（346）；写成静止画面：“拉链完全分开，两边前襟已经翻开平铺在桌上”")
     if re.search(r"推近成特写|推近到[^。；]{0,10}特写|往[^。；]{0,8}推近", prompt):

@@ -148,8 +148,8 @@ def check(prompt):
             warns.append("拉拉链没写结束状态（“拉到X就停住”+停住后的样子），后面会自己再拉（346/351）：" + _m.group(0)[:14])
             break
     for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
-        if re.search(r"特写|近景", _l) and re.search(r"长毛|米色绒|绒面", _l) and not re.search(r"根根分明|又密又软", _l):
-            warns.append("毛 / 绒的特写镜头里没写质感句（长毛：一根根分明、毛根密实、毛尖发亮、分开回弹；米色绒：又密又软、细绒毛、按下去陷进去慢慢鼓回来），看着假、没购买欲（346）：" + _l[:12])
+        if re.search(r"特写|(?<!中)近景", _l) and re.search(r"长毛|米色绒|绒面", _l) and not re.search(r"根根分明|又密又软", _l):
+            warns.append("毛 / 绒的特写镜头里没写质感句（长毛：一根根分明、毛根密实、毛尖发亮、分开回弹；米色绒：又密又软、细绒毛、按下去陷进去、松手又鼓回来），看着假、没购买欲（346）：" + _l[:12])
     if re.search(r"平铺", prompt) and re.search(r"拉链敞开", prompt) and not re.search(r"完全分开|已经翻开|摊开平", prompt):
         errs.append("平铺起始状态只写了“拉链敞开”，会被画成拉上的再自己打开（346）；写成静止画面：“拉链完全分开，两边前襟已经翻开平铺在桌上”")
     if re.search(r"推近成特写|推近到[^。；]{0,10}特写|往[^。；]{0,8}推近", prompt):
@@ -161,7 +161,7 @@ def check(prompt):
         if re.search(r"没有人|只有一双手|俯拍|平铺", prompt.split("0-")[0] + _segs0[0]) and _dur0 > 2:
             warns.append(f"开头 {_dur0:g} 秒没有人脸，超过 1.5 秒会变旁白、口播一顿一顿（346）")
     for _l in _segs0:
-        if re.search(r"镜头[^。；]{0,8}(摇|推|拉)[^。；]*(帽子|前襟|下摆)", _l):
+        if re.search(r"镜头[^。；]{0,8}(摇|推近|推到|拉远|拉回|拉到全身|平移)[^。；]*(帽子|前襟|下摆)", _l):
             errs.append("运镜句里提到了衣服部位，那个部位会自己动（346 帽子立起来）：" + _l[:14])
     # 12-09 晚 全量补漏
     if re.search(r"拉到(胸口|下巴|领口)", prompt) and "拉链头" in prompt and "只有一个拉链头" not in prompt:
@@ -338,7 +338,7 @@ def check(prompt):
     for _l in _segs:
         if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
             warns.append("这段抬起 / 举起了手臂或东西，但同一句没写放下（354 手臂一直举着很僵）：" + _l[:12])
-        if re.search(r"特写|近景", _l) and re.search(r"外套|前襟|袖", prompt) and "拉链" in prompt and not re.search(r"拉链(敞开|拉在|拉着|已经)|拉到胸口|拉到下巴|拉好", _l) and "拉链头" not in _l:
+        if re.search(r"特写|近景", _l) and re.search(r"外套|前襟|袖", prompt) and "拉链" in prompt and not re.search(r"拉链(完全)?(敞开|拉在|拉着|已经)|拉到胸口|拉到下巴|拉好", _l) and "拉链头" not in _l and "没有人" not in _l:
             warns.append("特写 / 近景没写外套拉链状态（354 特写里外套自己拉上了）：" + _l[:12])
     if re.search(r"他(右|左)手边", prompt) and "画面" not in re.search(r"他(右|左)手边[^。；]{0,20}", prompt).group(0):
         warns.append("写了“他右/左手边”：模型会弄反，写成“在画面X边，也就是他的Y手边”，或让动作不依赖左右（354）")

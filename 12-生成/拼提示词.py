@@ -42,4 +42,4 @@ def report():
 
 def say(line):
     """12-10 框架：台词写进镜头里。"""
-    return "他对着镜头说：{" + line + "}"
+    return "对着镜头说：{" + line + "}"

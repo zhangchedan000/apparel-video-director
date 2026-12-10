@@ -24,12 +24,12 @@ A = f"""{head("方案372-雪地绿色野餐桌-蓝色款连帽外套-15秒","蓝
 
 0-2.5秒：镜头一，{MCU}，镜头固定，外套拉链完全敞开，帽子搭在背后。{action("翻前襟看绒（四色）")}；翻开时他低头看一眼，前襟放回去以后抬眼看着镜头，{say("Check out the inside of this jacket, it's all soft cream fleece.")}视觉中心是翻开的米色绒。
 2.5-5秒：镜头二，{MID}，镜头固定，帽子搭在背后。拉链一开始完全敞开，两边前襟自然垂着。{action("拉上外套").replace("[胸口 / 下巴]","胸口")}；他轻轻点一下头，{say("Zip it up to the chest and it still looks clean and sharp.")}视觉中心是拉好的外套前片。
-5-6.5秒：镜头三，{MCU}，镜头固定，拉链头一直停在胸口。帽子一开始搭在背后。{action("戴帽子")}；{say("Pull the hood up,")}视觉中心是戴好的帽子。
+5-6.5秒：镜头三，{MCU}，镜头固定，拉链头一直停在胸口。帽子一开始搭在背后。{action("戴帽子")}；他{say("Pull the hood up,")}视觉中心是戴好的帽子。
 6.5-8秒：镜头四，{MCU}，镜头固定，帽子戴在头上，拉链头一直停在胸口。{action("拉帽绳").replace("[银色绳头 / 黑色调节扣]","银色绳头")}；他微微眯一下眼，{say("cinch the cords and the wind stays out.")}视觉中心是收紧的帽子边。
 8-10秒：镜头五，{MID}，镜头固定，帽子戴在头上，拉链头一直停在胸口。他肩膀放松，身体转向镜头左边大约四十五度，让侧面对着镜头，再转回正面对着镜头，转回来时歪一下头，{say("It's water-resistant, nice and warm, but not bulky at all.")}视觉中心是外套侧面的版型。
 10-11.5秒：镜头六，镜头左边那个腰部口袋的近景，画面下半部分留给手和衣服下摆，镜头固定，帽子戴在头上，拉链头一直停在胸口。镜头左边那只手的食指从口袋拉链的顶端往下划到底部，口袋拉链一直拉着，这只手放下。视觉中心是这条口袋拉链。
 11.5-13秒：镜头七，{FULL}，镜头固定，绿色野餐桌在他身后，帽子戴在头上，拉链头一直停在胸口。他穿着{PANTS}和{SHOE}，往前迈一步，肩膀放松，{say("And it hits right at the hip.")}视觉中心是他整个人。
-13-15秒：镜头八，{MID}，镜头固定，帽子戴在头上，帽子边收紧贴着脸，拉链头一直停在胸口，绿色野餐桌在他身后。视觉中心是收紧的帽子边。{say("Grab yours from the orange cart.")}他笑着点一下头的那一刻，视频结束。
+13-15秒：镜头八，{MID}，镜头固定，帽子戴在头上，帽子边收紧贴着脸，拉链头一直停在胸口，绿色野餐桌在他身后。视觉中心是收紧的帽子边。他{say("Grab yours from the orange cart.")}他笑着点一下头的那一刻，视频结束。
 
 {VOICE}
 
@@ -55,7 +55,7 @@ B = f"""{head("方案373-红色谷仓墙倒水装手机-棕色款连帽外套-15
 5.5-8秒：镜头三，{MID}，镜头固定，帽子搭在背后。拉链一开始完全敞开，两边前襟自然垂着。{action("拉上外套").replace("[胸口 / 下巴]","胸口")}；他轻轻点一下头，{say("Zip it to the chest and it looks clean.")}视觉中心是拉好的外套前片。
 8-11秒：镜头四，{MID}，镜头固定，拉链头一直停在胸口，帽子搭在背后。{action("装手机（外套侧袋）")}；他笑着看回镜头，{say("Your phone drops right into the side pocket and zips shut, totally secure.")}视觉中心是镜头左边那个装着手机的侧袋。
 11-12.5秒：镜头五，{FULL}，镜头固定，红色谷仓墙在他身后，拉链头一直停在胸口，帽子搭在背后。他穿着{PANTS}和{SHOE}，往前迈一步，肩膀放松，{say("Warm, wind-resistant, right at the hip.")}视觉中心是他整个人。
-12.5-15秒：镜头六，{MID}，镜头固定，拉链头一直停在胸口，镜头左边那个侧袋鼓着手机的轮廓，帽子搭在背后，红色谷仓墙在他身后。视觉中心是他胸口的棕色外套。{say("Tap the orange cart and pick your favorite color.")}他嘴角一扬、点一下头的那一刻，视频结束。
+12.5-15秒：镜头六，{MID}，镜头固定，拉链头一直停在胸口，镜头左边那个侧袋鼓着手机的轮廓，帽子搭在背后，红色谷仓墙在他身后。视觉中心是他胸口的棕色外套。他{say("Tap the orange cart and pick your favorite color.")}他嘴角一扬、点一下头的那一刻，视频结束。
 
 {VOICE}
 

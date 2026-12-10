@@ -354,6 +354,16 @@ def check(prompt):
     if "从头顶到腰" in prompt:
         warns.append("中景只写“从头顶到腰”会被拍宽（354）；写“画面下沿在外套下摆下面一点”")
 
+    # 静止镜头（12-10 节奏慢）
+    for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+        _body = re.sub(r"视觉中心是[^。]*。", "", _l)
+        if not re.search(r"捏|拉|撑|插|翻|划|抹|转|迈|换|戴|按|拨|抬|指|点|歪|笑|走|松开|放下|说完", _body):
+            warns.append("这个镜头里没有动作（纯静止展示），节奏会慢：给它一个做完的小动作（12-10）：" + _l[:12])
+    if "切回" in prompt or re.search(r"开头和结尾都在", prompt):
+        errs.append("写了“切回X / 开头和结尾都在X”：模型会把开头的状态一起搬回来（361 帽子在结尾掉了）；结尾只写这个镜头和当前状态（12-10）")
+    for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+        if re.search(r"(中景|中近景)[^。]*两边前襟[^。；]{0,8}撑开|(中景|中近景)[^。]*两只手同时把两边前襟", _l):
+            errs.append("中景 / 中近景里撑开两边前襟：画面最大一块是内搭前胸和肚子，会凸点、出肚脐轮廓（361）；改成近景只拍一边长毛（12-10）：" + _l[:12])
     # ===== 12-10 360 复盘 =====
     if "麦克风" in prompt:
         errs.append("写了“麦克风”：模型会把麦克风画在他胸前（360）；声音段用“声音像近距离收音的”")
@@ -368,7 +378,7 @@ def check(prompt):
             errs.append("拉拉链的镜头不到 2.5 秒：360 这个镜头被压成 0.8 秒，拉链没拉完就切走，后面状态来回跳：" + _l[:12])
     if "红色暗袋" in prompt:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
-            if re.search(r"撑|翻开|长毛的特写|长毛的近景|前襟里面", _l) and "暗袋的拉链拉着" not in _l:
+            if re.search(r"撑|翻开|长毛的特写|长毛的近景|前襟里面", _l) and "暗袋的拉链拉着" not in _l and "整片长毛" not in _l and "暗袋" in _l:
                 errs.append("拍得到红色暗袋的镜头没写暗袋状态“红色暗袋的拉链拉着，拉链头在最上面”，袋口会被拉开（360 5 秒）：" + _l[:12])
         if re.search(r"暗袋[^。；]{0,12}不(碰|拉开)", prompt):
             errs.append("暗袋写了否定句“不碰、不拉开”，会把拉开带进画面（360）；写“红色暗袋全程拉链拉着，拉链头在最上面”")
@@ -466,14 +476,13 @@ def check(prompt):
         errs.append("没找到 {英文口播}")
     else:
         n = len(re.findall(r"[A-Za-z0-9][A-Za-z0-9'’\.-]*", vo[-1]))
-        lo, hi = (35, 40) if segs and segs[-1][1] <= 10 else (52, 60)
+        lo, hi = (37, 43) if segs and segs[-1][1] <= 10 else (56, 64)
         if not lo <= n <= hi:
-            errs.append(f"口播 {n} 词，应为 {lo}–{hi}")
-        elif segs:
-            # 按 1.3 倍语速（约 4.2 词/秒）和切镜头停顿（约 0.3 秒/次）算目标词数
-            _target = (segs[-1][1] - 0.3 * (len(segs) - 1)) * 4.2
-            if abs(n - _target) > 4:
-                warns.append(f"口播 {n} 词，按 1.3 倍语速和 {len(segs)} 个镜头算约 {_target:.0f} 词更合适（±4）")
+            errs.append(f"口播 {n} 词，应为 {lo}–{hi}（12-10：词少了会停顿多、显得慢）")
+        _ns = len(re.findall(r"[.?!]+(\s|$)", vo[-1].strip()))
+        _maxs = 3 if segs and segs[-1][1] <= 10 else 5
+        if _ns > _maxs:
+            errs.append(f"口播有 {_ns} 个句子：模型每个句号停一下，节奏慢（360/362 停顿 3.5 秒）；最多 {_maxs} 句，用逗号、and、so 连起来")
     return mode, errs, warns
 
 

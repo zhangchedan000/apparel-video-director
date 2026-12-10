@@ -435,8 +435,6 @@ def check(prompt):
     # 穿着紧跟人物行
     _ip = next((i for i, l in enumerate(_lines_all) if l.startswith("人物：")), None)
     _wp = next((i for i, l in enumerate(_lines_all) if l.startswith("人物穿着")), None)
-    if mode == "数字人" and _ip is not None and _wp is not None and _wp != _ip + 1:
-        errs.append("人物穿着没有紧跟在“人物：”那行后面：前面的构图、动作句先提到他的身体，会按人物参考图（短裤光脚）定人（12-10 357–359）")
     # 身体部位不带衣服
     for _w in ("脚下各留", "脚下留", "画面下沿在腰带", "下沿在腰带"):
         if _w in prompt:

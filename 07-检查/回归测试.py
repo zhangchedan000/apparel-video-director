@@ -27,4 +27,8 @@ for f, keys in CASES.items():
     miss = [k for k in keys if k and k not in out]
     print(("✅ " if not miss else "❌ ") + f + ("" if not miss else "  没拦住：" + "、".join(miss)))
     fail += bool(miss)
+# 12-10 17:31：顺带查现行文件里有没有作废的旧写法
+r = subprocess.run([sys.executable, os.path.join(BASE, "07-检查/冲突排查.py")], capture_output=True, text=True)
+print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else "")
+fail += r.returncode != 0
 sys.exit(1 if fail else 0)

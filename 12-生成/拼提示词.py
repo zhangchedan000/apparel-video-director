@@ -43,3 +43,19 @@ def report():
 def say(line):
     """12-10 框架：台词写进镜头里。"""
     return "对着镜头说：{" + line + "}"
+
+# ===== 12-10 17:25 融合优化 =====
+def refs(color, lining=True):
+    """参考图写明各自管什么（官方：没分配任务的参考图会把不想要的特征搬进来；364 平铺图格纹画到胸前）。"""
+    m = re.search(r"^参考图：(.+)$", TPL, re.M); s = "参考图：" + m.group(1).replace("X色", color)
+    if not lining: s = re.sub(r"；@=内里[^；]*$", "", s)
+    _src("底座模板", "参考图分工"); return s
+def lining(card_file):
+    """内里只在翻前襟的镜头里写（方案39/50：产品段写内里，卫衣会变成内里）。"""
+    t = _read("03-产品卡/" + card_file)
+    m = re.search(r"## 翻前襟时的内里写法[^\n]*\n```\n(.+?)\n```", t, re.S)
+    _src("产品卡", card_file + " 翻前襟内里"); return m.group(1).strip()
+CN = "一二三四五六七八九十"
+def shot(n):
+    """镜头标签，不写秒数（官方：精确时长不可靠；时长靠台词长短分）。"""
+    return "镜头" + CN[n - 1] + "："

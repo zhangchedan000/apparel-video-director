@@ -9,7 +9,7 @@
 import re, os
 import sys
 
-RHYTHM = "节奏：人物动作约1.2倍速，干脆利落，全片没有慢动作；口播约1.3倍语速，语速偏快，说话不停顿。"
+RHYTHM = "节奏：人物动作是正常速度，产品动作做得慢一点、稳一点、连贯，一次做到位；口播约1.3倍语速，语速偏快，说话不停顿。"
 SPEC = "画面规格：竖屏9:16，4K高清画质，细节丰富；用相机拍摄的真实视频，不加美颜、不加滤镜，人物脸部皮肤和衣服面料的纹理真实清晰。"
 COLOR = "画面明亮通透，颜色真实饱满，黑色深、白色干净，不发灰，写实，像用相机拍的真实视频"
 SOLID = "每个动作都做完整、做扎实"
@@ -17,8 +17,6 @@ VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速�
          "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，他低头、弯腰还是侧身，都不变大变小，不带回声；"
          "台词写在每个镜头的{}里；无背景音乐。")
 BANNED = {
-    "慢慢": "动作句不写慢慢/缓缓（节奏要 1.2 倍）",
-    "缓缓": "动作句不写慢慢/缓缓（节奏要 1.2 倍）",
     "站着不动": "不允许静止画面（11-29）",
     "傍晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
     "夜晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
@@ -28,7 +26,8 @@ BANNED = {
     "真毛": "不说真毛",
     "<": "声音段不加 <音效>",
 }
-SEG_RE = re.compile(r"^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)秒[：:](.*)$")
+# 12-10 17:25：镜头开头支持两种写法——“0-2秒：镜头一……”（旧）和“镜头一：……”（官方建议，不写秒数）
+SEG_RE = re.compile(r"^(?:(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)秒[：:]|(?=镜头[一二三四五六七八九十]+[：:]))(.*)$")
 ITEM_INTO_POCKET = re.compile(r"(手机|钥匙|铅笔|鱼饵盒|钱包|卷尺|打火机|皮夹)[^。；]{0,25}(装进|放进|插进|塞进|放回)[^。；]{0,12}口袋")
 UNZIP_RE = re.compile(r"往下拉到下摆底端|拉链在下摆处分开")
 ZIPUP_RE = re.compile(r"(从下摆|从胸口)[^。；]{0,6}往上拉到|往上拉上拉链")
@@ -187,7 +186,7 @@ def check(prompt):
     _segs0 = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     if _segs0:
         _m0 = SEG_RE.match(_segs0[0])
-        _dur0 = float(_m0.group(2)) - float(_m0.group(1))
+        _dur0 = (float(_m0.group(2)) - float(_m0.group(1))) if _m0.group(1) else 0
         if re.search(r"没有人|只有一双手|俯拍|平铺", prompt.split("0-")[0] + _segs0[0]) and _dur0 > 2:
             warns.append(f"开头 {_dur0:g} 秒没有人脸，超过 1.5 秒会变旁白、口播一顿一顿（346）")
     for _l in _segs0:
@@ -243,7 +242,9 @@ def check(prompt):
         errs.append("写了“原图衣服不要”这类否定句：只正面写他穿了什么（用户 12-08）")
     # 关键动作时长
     for _l in _segs0:
-        _mm = SEG_RE.match(_l); _d = float(_mm.group(2)) - float(_mm.group(1))
+        _mm = SEG_RE.match(_l)
+        if not _mm.group(1): continue
+        _d = float(_mm.group(2)) - float(_mm.group(1))
         if re.search(r"拉到胸口|拉到下巴|装进口袋|翻开一个手掌宽|翻卷到小腿", _l) and _d < 2:
             warns.append(f"关键动作（拉拉链 / 装手机 / 翻前襟 / 翻裤脚）只给了 {_d:g} 秒，切点会后移把它吃掉（354）；给 ≥2.5 秒：" + _l[:10])
     # 视觉冲击：场景里要有饱和色道具
@@ -299,7 +300,7 @@ def check(prompt):
     # 4.5 视觉中心：每段都要写，包括最后一段（12-09）
     seg_lines = [l for l in lines if SEG_RE.match(l)]
     if seg_lines:
-        miss = [SEG_RE.match(l).group(1) + "-" + SEG_RE.match(l).group(2) for l in seg_lines if "视觉中心" not in l]
+        miss = [(SEG_RE.match(l).group(1) + "-" + SEG_RE.match(l).group(2)) if SEG_RE.match(l).group(1) else l[:4] for l in seg_lines if "视觉中心" not in l]
         if miss:
             errs.append("这些段没写视觉中心：" + "、".join(miss) + " 秒（每个镜头按脚本定，写“视觉中心是X，在画面正中间稍微偏上”）")
         if re.search(r"胸口到胯部", prompt):
@@ -307,14 +308,23 @@ def check(prompt):
 
     # 5 分段
     segs = []
+    LABEL_MODE = False
     for l in lines:
         m = SEG_RE.match(l)
         if m:
-            segs.append((float(m.group(1)), float(m.group(2)), m.group(3)))
+            if m.group(1):
+                segs.append((float(m.group(1)), float(m.group(2)), m.group(3)))
+            else:
+                LABEL_MODE = True
+                segs.append((float(len(segs)), float(len(segs) + 1), m.group(3)))
+    if LABEL_MODE:
+        _tm = re.search(r"全片(\d+)秒", prompt)
+        _total = float(_tm.group(1)) if _tm else 15.0
+        segs = [(a * _total / len(segs), b * _total / len(segs), t) for a, b, t in segs]
     if not segs:
-        errs.append("没有分段动作（0-2.5秒：……）")
+        errs.append("没有分段动作（镜头一：……）")
     else:
-        total = segs[-1][1]
+        total = round(segs[-1][1])
         cut = "硬切" in prompt
         limit = (9 if total > 10 else 6) if cut else (6 if total > 10 else 4)
         if len(segs) > limit:
@@ -322,7 +332,7 @@ def check(prompt):
         if segs[0][0] != 0:
             errs.append("第一段不是从 0 秒开始")
         for a, b in zip(segs, segs[1:]):
-            if a[1] != b[0]:
+            if not LABEL_MODE and a[1] != b[0]:
                 errs.append(f"分段不连续：{a[1]:g} 秒 ≠ {b[0]:g} 秒")
         if total not in (10, 15):
             warns.append(f"总时长 {total:g} 秒，不是 10 或 15 秒")
@@ -432,6 +442,18 @@ def check(prompt):
                 _unv.append(_l[:14])
     if _unv:
         errs.append(f"{len(_unv)} 个镜头的产品动作有现成的已验证句，却没照抄（04-动作库 镜头方向版），是我自己改写的：" + "；".join(_unv) + "。一律照抄原句（12-10 用户：按学习的要求来，不许自己瞎改）")
+    # 12-10 17:25 回归：衣服里面的绒 / 毛穿到他身上（11 月方案39/50 已解决过的问题，又出现）
+    _prod = next((l for l in prompt.split("\n") if l.startswith("产品：")), "")
+    if re.search(r"绒|长毛|暗袋|内衬", _prod):
+        errs.append("产品段写了内里（绒 / 长毛 / 暗袋 / 内衬）：里面那件卫衣会被画成内里（方案39/50、364）；内里只写在翻前襟的镜头里，叫“前襟翻过来的那一面”")
+    _wear = next((l for l in prompt.split("\n") if l.startswith("人物穿着")), "")
+    if "里面穿" in _wear or "上身里面" in _wear:
+        errs.append("穿着写了“里面穿”：和外套“里面”的绒串在一起，卫衣会变成绒（方案50）；写“身上穿一件X卫衣，卫衣外面套着X款外套”")
+    if re.search(r"外套里面|前襟里面|里面是一整片|里面正对着", prompt):
+        errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
+    _ref = next((l for l in prompt.split("\n") if l.startswith("参考图")), "")
+    if mode == "数字人" and "只管" not in _ref:
+        errs.append("参考图没写各自管什么：没分配任务的参考图，模型会把不想要的特征也搬进来（官方指南；364 平铺图格纹画到胸前）；写“@=内里（只管前襟翻过来那一面的颜色和质感）”")
     # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
     _lines_all = prompt.split("\n")
     # 穿着紧跟人物行
@@ -530,8 +552,10 @@ def check(prompt):
             # 12-10 17:11 框架：台词写在每个镜头里，一个镜头一句；查每句长短和镜头秒数对不对得上、没有脸的镜头不放台词
             for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
                 _m = re.match(r"([\d.]+)-([\d.]+)秒", _l); _t = re.findall(r"\{([^{}]+)\}", _l)
-                if not _m or not _t: continue
-                _w = sum(len(re.findall(r"[A-Za-z0-9']+", x)) for x in _t); _sec = float(_m.group(2)) - float(_m.group(1))
+                if not _t: continue
+                _w = sum(len(re.findall(r"[A-Za-z0-9']+", x)) for x in _t)
+                # 不写秒数时：模型按台词长短分镜头时长（360/363/364 实测），一句 ≤14 词≈3 秒
+                _sec = (float(_m.group(2)) - float(_m.group(1))) if _m else 2.6
                 if _w > _sec * 4.6 + 2:
                     warns.append(f"这个镜头 {_sec:g} 秒，台词 {_w} 词，说不完会把镜头拖长：" + _l[:12])
                 if re.search(r"近景|特写", _l) and not re.search(r"中近景|头顶|脸", _l):

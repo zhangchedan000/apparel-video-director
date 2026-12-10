@@ -87,8 +87,15 @@ def check(prompt):
         errs.append("声音段不是定稿原句（12-03 定稿，12-10 去掉“领夹麦克风”）")
     if not DUB and "没有画外旁白" not in prompt:
         errs.append("约束缺“口播全程是他本人对着镜头说的，嘴型和台词对上，没有画外旁白”（345/346/356 变旁白）")
-    if "衣服上没有吊牌" not in prompt:
-        warns.append("没写“衣服上没有吊牌”")
+    # 12-10 否定句总清理：点名画面里本来没有的东西 = 把它请进画面
+    for _neg, _fix in [(r"没有吊牌", "户外默认不写；卖场 / 货架场景才写"),
+                       (r"没有别的人", "写“画面里只有他一个人”"),
+                       (r"没有(招牌|车牌|价签|字幕|水印)|都没有文字", "写“全片出现的字只有[产品自带的字]”，道具写“纯色的表面”"),
+                       (r"没有(开口|横条|黑边)|不多出别的(口袋|拉链)", "正面写内里是什么"),
+                       (r"(不|没有)(碰|拉开)[^。；]{0,4}暗袋|暗袋[^。；]{0,12}不(碰|拉开)", "写“暗袋的拉链拉着，拉链头在最上面”"),
+                       (r"没有毛|不是羽绒服|不收口|没有松紧", "写它是什么样")]:
+        if re.search(_neg, prompt):
+            (warns if "吊牌" in _neg and re.search(r"卖场|货架|商场|店里", prompt) else errs).append("否定句点名了画面里本来没有的东西，模型会以为有（12-10）：" + re.search(_neg, prompt).group(0) + " → " + _fix)
     if "不穿短裤" in prompt or "不光脚" in prompt:
         errs.append("写了否定句“不穿短裤，不光脚”：会把短裤、光脚带进画面；改成“两条腿从腰到脚踝都被长裤盖住，脚上一直穿着[鞋]”（12-10 357–359）")
 
@@ -444,12 +451,12 @@ def check(prompt):
         errs.append("四色外套：不写“没有开口 / 不多出口袋”这类否定句，会把内袋招出来；约束写“外套里面从领口到下摆、从左到右全部都是米色绒面”（354）")
     if "米色绒" in prompt and "全部都是米色绒面" not in prompt and "翻开的那一面" in prompt:
         errs.append("四色外套翻内里：约束缺“外套里面从领口到下摆、从左到右全部都是米色绒面”（354）")
-    if "口袋" in prompt and "米色绒" not in prompt and "不多出别的口袋" not in prompt and "只有这" not in prompt:
-        warns.append("约束里没锁口袋数量（“全程不多出别的口袋和拉链”）")
+    if "口袋" in prompt and "米色绒" not in prompt and "只有这" not in prompt and "只有内里参考图里那一条" not in prompt:
+        warns.append("约束里没锁口袋数量：正面写“[部位]只有这X个口袋”")
 
     # 8 文字
-    if "字幕" not in prompt:
-        warns.append("约束里没写“没有字幕、水印”")
+    if "出现的字只有" not in prompt:
+        warns.append("约束里没写“全片出现的字只有[产品自带的字]”（12-10 正面写法）")
 
     # 9 口播词数
     vo = re.findall(r"\{([^{}]{20,})\}", prompt)

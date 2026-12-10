@@ -149,8 +149,8 @@ def check(prompt):
             break
     for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
         if "长毛" in _l and re.search(r"发亮|光泽|油亮|亮晶晶|闪亮", _l):
-            errs.append("长毛写了发亮 / 光泽：会做成塑料反光，长毛只写哑光（12-10 塑料感）：" + _l[:12])
-        if re.search(r"特写|(?<!中)近景", _l) and re.search(r"长毛|米色绒|绒面", _l) and not re.search(r"哑光的，又密又蓬松|又密又软", _l):
+            errs.append("长毛写了发亮 / 光泽：会做成塑料反光，长毛写“柔和的丝光、细碎的光点”（12-10 塑料感）：" + _l[:12])
+        if re.search(r"特写|(?<!中)近景", _l) and re.search(r"长毛|米色绒|绒面", _l) and not re.search(r"又密又厚，顺着往下倒伏|又密又软", _l):
             warns.append("毛 / 绒的特写镜头里没写质感句（长毛：固定句里的哑光长毛质感句；米色绒：又密又软、细绒毛、按下去陷进去、松手又鼓回来），看着假、没购买欲（346）：" + _l[:12])
     if re.search(r"平铺", prompt) and re.search(r"拉链敞开", prompt) and not re.search(r"完全分开|已经翻开|摊开平", prompt):
         errs.append("平铺起始状态只写了“拉链敞开”，会被画成拉上的再自己打开（346）；写成静止画面：“拉链完全分开，两边前襟已经翻开平铺在桌上”")

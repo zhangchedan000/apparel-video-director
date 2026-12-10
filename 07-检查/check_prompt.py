@@ -15,7 +15,7 @@ COLOR = "画面明亮通透，颜色真实饱满，黑色深、白色干净，�
 SOLID = "每个动作都做完整、做扎实"
 VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像近距离收音的，贴近、清楚，"
          "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，他低头、弯腰还是侧身，都不变大变小，不带回声；"
-         "台词写在{}里；无背景音乐。")
+         "台词写在每个镜头的{}里；无背景音乐。")
 BANNED = {
     "慢慢": "动作句不写慢慢/缓缓（节奏要 1.2 倍）",
     "缓缓": "动作句不写慢慢/缓缓（节奏要 1.2 倍）",
@@ -159,7 +159,7 @@ def check(prompt):
             warns.append("“镜头固定”写了3次以上：固定没问题，但确认每段是按构图需要选的，不是机械套用")
         if "一双手" in prompt:
             warns.append("写了“一双手”：要写清楚哪只手抓哪一边，否则另一边会自己打开（346）")
-        if "对着镜头说话" not in prompt and not DUB:
+        if not re.search(r"对着镜头说(话|：)", prompt) and not DUB:
             errs.append("没写“对着镜头说话”，口播会变成画外旁白（346）")
 
         if "长袖" not in wear and "羽绒服" not in wear:
@@ -209,7 +209,9 @@ def check(prompt):
             warns.append("有人身体的镜头用了侧光，会把肚子起伏照出来（344）；侧光只用在无人身体的特写：" + _l[:12])
 
     # ===== 12-09 晚 全量台账补漏（口播 / 不重复 / 季节 / 颜色 / 时长 / 否定句）=====
-    _vo = (re.search(r"\{([^{}]{20,})\}", prompt) or [None, ""])[1] if re.search(r"\{([^{}]{20,})\}", prompt) else ""
+    _vos = [v for v in re.findall(r"\{([^{}]+)\}", prompt) if len(re.findall(r"[A-Za-z]+", v)) >= 3]
+    _vo = " ".join(_vos)
+    PER_SHOT_VO = any(re.search(r"\{[^{}]*[A-Za-z]{3}[^{}]*\}", l) for l in prompt.split("\n") if SEG_RE.match(l))
     if _vo:
         if re.search(r"half off|first thirty|thirty spots|50% off", _vo, re.I):
             warns.append("口播写了折扣 / 名额（前三十半价）：必须是店里真实在做的活动，否则是虚假紧迫感（FTC）；没活动就用橙色购物车 CTA")
@@ -363,7 +365,7 @@ def check(prompt):
             continue
         if _hood_on and not re.search(r"帽子|帽绳", _l):
             errs.append("帽子戴上以后，这个镜头没写帽子状态，会掉（356）：" + _l[:12])
-        if not DUB and re.search(r"中景|全身|头顶", _l) and "对着镜头说话" not in _l and "说完最后一句" not in _l:
+        if not DUB and re.search(r"中景|全身|头顶", _l) and not re.search(r"对着镜头说(话|：)", _l) and "说完最后一句" not in _l:
             errs.append("这个镜头看得到脸，但没写“他对着镜头说话”，会变旁白（345/356）：" + _l[:12])
     for _l in _segs:
         if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
@@ -512,7 +514,7 @@ def check(prompt):
         warns.append("约束里没写“全片出现的字只有[产品自带的字]”（12-10 正面写法）")
 
     # 9 口播词数
-    vo = re.findall(r"\{([^{}]{20,})\}", prompt)
+    vo = [_vo] if _vo else []
     if DUB:
         vo = []
     elif not vo:
@@ -524,6 +526,17 @@ def check(prompt):
             errs.append(f"口播 {n} 词，应为 {lo}–{hi}（12-10：词少了会停顿多、显得慢）")
         _ns = len(re.findall(r"[.?!]+(\s|$)", vo[-1].strip()))
         _maxs = 3 if segs and segs[-1][1] <= 10 else 5
+        if PER_SHOT_VO:
+            # 12-10 17:11 框架：台词写在每个镜头里，一个镜头一句；查每句长短和镜头秒数对不对得上、没有脸的镜头不放台词
+            for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+                _m = re.match(r"([\d.]+)-([\d.]+)秒", _l); _t = re.findall(r"\{([^{}]+)\}", _l)
+                if not _m or not _t: continue
+                _w = sum(len(re.findall(r"[A-Za-z0-9']+", x)) for x in _t); _sec = float(_m.group(2)) - float(_m.group(1))
+                if _w > _sec * 4.6 + 2:
+                    warns.append(f"这个镜头 {_sec:g} 秒，台词 {_w} 词，说不完会把镜头拖长：" + _l[:12])
+                if re.search(r"近景|特写", _l) and not re.search(r"中近景|头顶|脸", _l):
+                    errs.append("没有脸的镜头里放了台词，会变旁白（12-10 框架：没有脸的镜头不写台词）：" + _l[:12])
+            _ns = 0
         if _ns > _maxs:
             errs.append(f"口播有 {_ns} 个句子：模型每个句号停一下，节奏慢（360/362 停顿 3.5 秒）；最多 {_maxs} 句，用逗号、and、so 连起来")
     return mode, errs, warns

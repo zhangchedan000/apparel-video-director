@@ -39,3 +39,7 @@ def wear(inner_color, jacket, pants, shoe):
 def unverified(desc): SOURCES.append("【未验证·我写的】" + desc)
 def report():
     out = "来源表：\n" + "\n".join("- " + x for x in SOURCES); SOURCES.clear(); return out
+
+def say(line):
+    """12-10 框架：台词写进镜头里。"""
+    return "他对着镜头说：{" + line + "}"

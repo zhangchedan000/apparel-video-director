@@ -389,6 +389,13 @@ def check(prompt):
     _lr = re.findall(r"(?<!画面)(?<!画面的)(左|右)(边前襟|边前片|胸|侧腰部|边袖|边裤脚|裤脚|大腿|侧胯前)", prompt)
     if _lr and re.search(r"产品：", prompt):
         errs.append("衣服部位写了左右（" + "、".join(sorted(set(a+b for a,b in _lr)))[:40] + "）：他和镜头面对面，衣服的左边在画面右边，会弄反；一律写“画面左边 / 画面右边”（12-10 用户定）")
+    # 12-10 用户定：动作五要素（方向、接触）
+    for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+        for _a in re.findall(r"[^。；]*(?:捏住|抓住|拉开|拉上|翻开|翻卷|撑开|戴到|装进)[^。；]*", _l):
+            if not re.search(r"往|到|从|向", _a):
+                warns.append("动作没写方向和距离（往哪边、到哪里）：" + _a[:24])
+            if re.search(r"捏住|抓住", _a) and not re.search(r"拇指|食指|手指|手掌|双手|两只手|那只手", _a):
+                warns.append("动作没写怎么接触（哪只手、哪几根手指）：" + _a[:24])
     # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
     _lines_all = prompt.split("\n")
     # 穿着紧跟人物行

@@ -480,7 +480,8 @@ def check(prompt):
         errs.append(f"{len(_unv)} 个镜头的产品动作有现成的已验证句，却没照抄（04-动作库 镜头方向版），是我自己改写的：" + "；".join(_unv) + "。一律照抄原句（12-10 用户：按学习的要求来，不许自己瞎改）")
     # 12-10 17:25 回归：衣服里面的绒 / 毛穿到模特身上（11 月方案39/50 已解决过的问题，又出现）
     _prod = next((l for l in prompt.split("\n") if l.startswith("产品：")), "")
-    if re.search(r"绒|长毛|暗袋|内衬", _prod) and "外套" in _prod:
+    # 12-10 20:57 用户结构：产品段要写绒毛；只要写成“翻开那一面”、不出现“里面”，就不和卫衣串（方案50 的原因是“里面”）
+    if re.search(r"绒|长毛|暗袋|内衬", _prod) and "外套" in _prod and (re.search(r"里面(是|有)|前襟里面|外套里面", _prod) or "翻开那一面" not in _prod):
         errs.append("产品段写了内里（绒 / 长毛 / 暗袋 / 内衬）：里面那件卫衣会被画成内里（方案39/50、364）；内里只写在翻前襟的镜头里，叫“前襟翻过来的那一面”")
     _wear = next((l for l in prompt.split("\n") if l.startswith("模特穿着")), "")
     if "里面穿" in _wear or "上身里面" in _wear:

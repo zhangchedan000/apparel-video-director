@@ -506,7 +506,7 @@ def check(prompt):
         errs.append("四色外套：不写“没有开口 / 不多出口袋”这类否定句，会把内袋招出来；约束写“外套里面从领口到下摆、从左到右全部都是米色绒面”（354）")
     if "米色绒" in prompt and "全部都是米色绒面" not in prompt and "翻开的那一面" in prompt:
         errs.append("四色外套翻内里：约束缺“外套里面从领口到下摆、从左到右全部都是米色绒面”（354）")
-    if "口袋" in prompt and "米色绒" not in prompt and "只有这" not in prompt and "只有内里参考图里那一条" not in prompt:
+    if "口袋" in prompt and "米色绒" not in prompt and "只有这" not in prompt and "只有内里参考图里那一条" not in prompt and "只有两侧" not in prompt:
         warns.append("约束里没锁口袋数量：正面写“[部位]只有这X个口袋”")
 
     # 8 文字

@@ -85,8 +85,8 @@ def check(prompt):
             errs.append("后期配音版：要写“他全程不说话”，不然会对口型 / 张嘴")
     elif VOICE not in prompt:
         errs.append("声音段不是定稿原句（12-03 定稿，12-10 去掉“领夹麦克风”）")
-    if not DUB and "没有画外旁白" not in prompt:
-        errs.append("约束缺“口播全程是他本人对着镜头说的，嘴型和台词对上，没有画外旁白”（345/346/356 变旁白）")
+    if not DUB and "全片只有他一个人在说话" not in prompt:
+        errs.append("约束缺“全片只有他一个人在说话，所有台词都是他说的，有脸的镜头里嘴型和台词对上”（345/346/363/364 变旁白；12-10 用户定写法）")
     # 12-10 否定句总清理：点名画面里本来没有的东西 = 把它请进画面
     for _neg, _fix in [(r"没有吊牌", "户外默认不写；卖场 / 货架场景才写"),
                        (r"没有别的人", "写“画面里只有他一个人”"),
@@ -385,6 +385,10 @@ def check(prompt):
     for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
         if re.search(r"两边前襟往外一撑|把两边前襟[^。；]{0,6}撑开", _l) and "就停住" not in _l:
             warns.append("撑开前襟写到哪里停（“撑开到露出两边长毛 / 绒就停住”），撑到底整片内搭正对镜头，易漏点（360）：" + _l[:12])
+    # 12-10 用户定：衣服的左右一律按画面写
+    _lr = re.findall(r"(?<!画面)(?<!画面的)(左|右)(边前襟|边前片|胸|侧腰部|边袖|边裤脚|裤脚|大腿|侧胯前)", prompt)
+    if _lr and re.search(r"产品：", prompt):
+        errs.append("衣服部位写了左右（" + "、".join(sorted(set(a+b for a,b in _lr)))[:40] + "）：他和镜头面对面，衣服的左边在画面右边，会弄反；一律写“画面左边 / 画面右边”（12-10 用户定）")
     # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
     _lines_all = prompt.split("\n")
     # 穿着紧跟人物行

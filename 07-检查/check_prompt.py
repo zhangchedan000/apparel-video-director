@@ -471,6 +471,12 @@ def check(prompt):
         errs.append("穿着写了“里面穿”：和外套“里面”的绒串在一起，卫衣会变成绒（方案50）；写“模特上身穿一件X卫衣，卫衣外面套着X款外套”")
     if re.search(r"外套里面|前襟里面|里面是一整片|里面正对着", prompt):
         errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
+    # 12-10 20:47 用户：照昨天之前的方案——一条只展示 2–3 个动作、提示词不庞大
+    _acts = sum(bool(re.search(p_, prompt)) for p_ in [r"翻开一个手掌宽", r"拉链拉到|把拉链[^。；]*拉到|向上把拉链", r"戴到头上", r"调节扣|绳头", r"装进口袋", r"倒一点水|倒水", r"翻卷到小腿", r"转向镜头[左右]边大约四十五度"])
+    if _acts > 3:
+        errs.append(f"一条展示了 {_acts} 个动作：昨天之前的做法是一条只展示 2–3 个（用户 12-10 20:47）")
+    if len(prompt) > 2300:
+        errs.append(f"提示词 {len(prompt)} 字，太庞大：照 334 约 1700 字（用户 12-10 20:46）")
     # 12-10 20:45 用户（374）：开头短裤；只翻一边；开场每条都是翻绒
     _segl = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     if _segl and mode == "数字人" and not re.search(r"裤", _segl[0]):

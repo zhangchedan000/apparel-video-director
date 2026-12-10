@@ -494,6 +494,10 @@ def check(prompt):
         errs.append(f"一条展示了 {_acts} 个动作：昨天之前的做法是一条只展示 2–3 个（用户 12-10 20:47）")
     if len(prompt) > 2300:
         errs.append(f"提示词 {len(prompt)} 字，太庞大：照 334 约 1700 字（用户 12-10 20:46）")
+    # 12-10 22:38 381：卫衣句被我缩短 → 贴身、肚子和胸部凸点；必须用 12-08 原句
+    _wl = next((l for l in prompt.split("\n") if re.match(r"(模特|人物)(穿着)?[：:]", l) and "卫衣" in l), "")
+    if _wl and not all(k in _wl for k in ("宽松", "卫衣面料厚实", "肚子前面的布面平平整整")):
+        errs.append("卫衣没用 12-08 实测原句（宽松、卫衣面料厚实、肚子前面的布面平平整整）：缩短后卫衣贴身，肚子和胸部凸点（381）")
     # 12-10 20:51 用户：做得越多错得越多；每段就是一句动作（334 每段 28–102 字）
     if SLIM:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:

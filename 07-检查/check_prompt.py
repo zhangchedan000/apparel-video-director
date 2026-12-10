@@ -322,7 +322,9 @@ def check(prompt):
     except Exception as _e:
         pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
-    _has_global = "构图：全片所有镜头的视觉中心" in prompt or "视觉中心都在画面中轴线上、比画面中心稍微靠上" in prompt
+    _has_global = "构图：全片所有镜头的视觉中心" in prompt or "放在画面从上往下五分之二的高度" in prompt
+    if TABLE and "放在画面从上往下五分之二的高度" not in prompt:
+        errs.append("场景段没写视觉中心句：“每个镜头里，正在展示的部位放在画面从上往下五分之二的高度、左右居中；画面下面四分之一拍到的只是腿、靴子或地面。”（用户 12-11：抖音画面在屏幕偏上）")
     if not _has_global and not ONE_TAKE:
         warns.append("缺固定句 4b「全局构图规则」（v4：全局管位置，镜头里只写“视觉中心是X”）")
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):

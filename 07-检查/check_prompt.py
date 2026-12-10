@@ -18,6 +18,9 @@ VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速�
          "台词写在每个镜头的{}里；无背景音乐。")
 VOICE_ONE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像近距离收音的，贴近、清楚，"
              "全片音量、音色、距离感始终一样，不管镜头推近还是拉回，模特低头、弯腰还是侧身，都不变大变小，不带回声；台词写在每一段的{}里；无背景音乐。")
+SLIM_RHYTHM = "节奏：模特动作正常速度，产品动作稳一点；口播约1.3倍语速，说话不停顿。"
+SLIM_SCREEN = "画面：竖屏9:16，用相机拍的真实视频，画面明亮，颜色真实，不加美颜滤镜；全片一个连续镜头拍完，看细节时推近，看完拉回；手抓东西时手指真的握住，双脚稳稳踩在地上。"
+SLIM_VOICE = "声音：主播本人的声音，美式英语口播，像近距离收音，全片音量不变；台词写在每一段的{}里；无背景音乐。"
 BANNED = {
     "站着不动": "不允许静止画面（11-29）",
     "傍晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
@@ -99,14 +102,19 @@ def check(prompt):
     if mode == "首帧图" and "首帧图" not in prompt.replace(ref, ""):
         warns.append("首帧图模式：开头没写“第一个画面和首帧图完全一样”")
 
-    # 3 固定句
-    if RHYTHM not in prompt:
+    # 3 固定句（12-10 20:48 简约版：镜头以外每段一句）
+    SLIM = "画面：竖屏9:16，用相机拍的真实视频" in prompt
+    if SLIM:
+        for _c, _n in [(SLIM_RHYTHM, "节奏"), (SLIM_SCREEN, "画面"), (SLIM_VOICE, "声音")]:
+            if _c not in prompt:
+                errs.append(f"简约版「{_n}」不是原句（02-模板/固定句.md 简约版）")
+    elif RHYTHM not in prompt:
         errs.append("节奏行不是原句")
-    if SPEC not in prompt:
+    if not SLIM and SPEC not in prompt:
         errs.append("缺固定句「画面规格」（竖屏9:16、4K、相机拍摄、不加美颜）（12-09）")
-    if COLOR not in prompt:
+    if not SLIM and COLOR not in prompt:
         errs.append("缺颜色固定句")
-    if SOLID not in prompt:
+    if not SLIM and SOLID not in prompt:
         errs.append("缺“动作做完整、做扎实”固定句")
     DUB = "无口播" in prompt or "配音版" in title
     if DUB:
@@ -114,7 +122,7 @@ def check(prompt):
             errs.append("后期配音版：声音段写“声音：无口播，无背景音乐，只有很轻的环境声。”")
         if "不说话" not in prompt:
             errs.append("后期配音版：要写“模特全程不说话”，不然会对口型 / 张嘴")
-    elif VOICE not in prompt and not (ONE_TAKE and VOICE_ONE in prompt):
+    elif not SLIM and VOICE not in prompt and not (ONE_TAKE and VOICE_ONE in prompt):
         errs.append("声音段不是定稿原句（12-03 定稿，12-10 去掉“领夹麦克风”）")
     if not DUB and "全片只有模特一个人在说话" not in prompt:
         errs.append("约束缺“全片只有模特一个人在说话，所有台词都是模特说的，有脸的镜头里嘴型和台词对上”（345/346/363/364 变旁白；12-10 用户定写法）")
@@ -139,7 +147,7 @@ def check(prompt):
             errs.append("数字人模式：上衣/内搭不能用灰色（原图灰 T 恤会被带进来）")
         if re.search(r"毛衣|针织|燕麦色|米白|浅灰", body):
             errs.append("内搭用了毛衣/针织/浅色，会贴肚子显肚脐（344），改成深色宽松厚卫衣")
-        if "只露出脸" not in wear:
+        if not SLIM and "只露出脸" not in wear:
             errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
         if "看着镜头" not in prompt:
             errs.append("没写眼神（“眼睛看着镜头”），人会面无表情、不交流（346）")
@@ -163,7 +171,7 @@ def check(prompt):
             errs.append(f"推 / 拉镜头写了 {n_move} 次：太多会生硬、晃；换景别用硬切，推拉最多 2 次（T1）；一镜到底最多 3 次（334 成功 3 次、334-T1 四次部分成功）")
         if re.search(r"镜头跟着(往|移|下|上)|镜头追着", prompt):
             errs.append("写了“镜头跟着往下/追着”：视觉中心靠构图摆好，镜头不追着动，否则太晃（T1）")
-        if "面部稳定" not in prompt:
+        if not SLIM and "面部稳定" not in prompt:
             warns.append("没写“模特面部稳定不变形”（官方建议）")
         if prompt.count("镜头固定") >= 3:
             warns.append("“镜头固定”写了3次以上：固定没问题，但确认每段是按构图需要选的，不是机械套用")

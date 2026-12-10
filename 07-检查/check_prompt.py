@@ -485,11 +485,19 @@ def check(prompt):
         errs.append(f"一条展示了 {_acts} 个动作：昨天之前的做法是一条只展示 2–3 个（用户 12-10 20:47）")
     if len(prompt) > 2300:
         errs.append(f"提示词 {len(prompt)} 字，太庞大：照 334 约 1700 字（用户 12-10 20:46）")
+    # 12-10 20:51 用户：做得越多错得越多；每段就是一句动作（334 每段 28–102 字）
+    if SLIM:
+        for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+            _body_l = re.sub(r"\{[^{}]*\}", "", _l)
+            if len(_body_l) > 150:
+                errs.append(f"这一段 {len(_body_l)} 字，太长：一段就是一句动作（334 每段 28–102 字）：" + _l[:12])
+        if "长毛又密又厚，顺着往下倒伏" in prompt:
+            errs.append("简约版不放长毛质感长段：质感靠 @内里 高清图（用户 12-10 20:51：只做关键因素）")
     # 12-10 20:45 用户（374）：开头短裤；只翻一边；开场每条都是翻绒
     _segl = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     if _segl and mode == "数字人" and not re.search(r"裤", _segl[0]):
         errs.append("第一段没写模特穿的裤子：第一帧照模特参考图画成短裤，后面才换（用户 12-10 20:45，374）；第 0 秒那段写“模特穿着X裤子和X鞋”")
-    if re.search(r"翻开一个手掌宽", prompt) and not (re.search(r"往镜头右边翻开", prompt) and re.search(r"往镜头左边翻开", prompt)):
+    if re.search(r"翻开一个手掌宽", prompt) and not (re.search(r"镜头右边那片前襟", prompt) and re.search(r"镜头左边那片前襟", prompt)):
         errs.append("内里只翻了一边：两边都要展示，先翻镜头右边那片，再翻镜头左边那片（用户 12-10 20:45）")
     try:
         import csv as _csv

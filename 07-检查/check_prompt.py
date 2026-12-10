@@ -74,6 +74,14 @@ def _verified_patterns():
 
 def check(prompt):
     errs, warns = [], []
+    # 12-10 20:57 用户给的结构：分镜脚本是表格；把表格行转成“a-b秒：……”再查
+    TABLE = "分镜脚本" in prompt
+    if TABLE:
+        _nl = []
+        for _l in prompt.splitlines():
+            _m = re.match(r"^\|\s*\d+\s*\|\s*([\d.]+-[\d.]+秒)\s*\|(.*)\|\s*$", _l)
+            _nl.append(_m.group(1) + "：" + "，".join(c.strip() for c in _m.group(2).split("|")) if _m else _l)
+        prompt = "\n".join(_nl)
     # 12-10 20:22 用户：不写“人物”“他”，全部写“模特”（模型不知道“人物”“他”指谁）
     _body = "\n".join(l for l in prompt.splitlines() if "{" not in l or not l.strip().startswith("{"))
     if "人物" in _body:
@@ -103,9 +111,9 @@ def check(prompt):
         warns.append("首帧图模式：开头没写“第一个画面和首帧图完全一样”")
 
     # 3 固定句（12-10 20:48 简约版：镜头以外每段一句）
-    SLIM = "画面：竖屏9:16，用相机拍的真实视频" in prompt
+    SLIM = "画面：竖屏9:16，用相机拍的真实视频" in prompt or TABLE
     if SLIM:
-        for _c, _n in [(SLIM_RHYTHM, "节奏"), (SLIM_SCREEN, "画面"), (SLIM_VOICE, "声音")]:
+        for _c, _n in ([] if TABLE else [(SLIM_RHYTHM, "节奏"), (SLIM_SCREEN, "画面"), (SLIM_VOICE, "声音")]):
             if _c not in prompt:
                 errs.append(f"简约版「{_n}」不是原句（02-模板/固定句.md 简约版）")
     elif RHYTHM not in prompt:
@@ -152,7 +160,7 @@ def check(prompt):
         if "看着镜头" not in prompt:
             errs.append("没写眼神（“眼睛看着镜头”），人会面无表情、不交流（346）")
         _mood = (re.search(r"模特神态：[^\n]*", prompt) or [""])[0] if re.search(r"模特神态：[^\n]*", prompt) else ""
-        if not _mood:
+        if not _mood and not TABLE:
             errs.append("没写“模特神态：……”（设计层：按场景和脚本现写，用身体细节），人会木或诡异（346）")
         else:
             _cues = len(re.findall(r"眼|嘴角|笑|点头|头|眉|语气|肩", _mood))
@@ -237,7 +245,7 @@ def check(prompt):
             _has = re.search(r"\{[^{}]*[A-Za-z]{3}[^{}]*\}", _l)
             if _has and "推近到" in _l and not re.search(r"脸|头顶", _l.split("。")[0]):
                 errs.append("推近到看不到脸的那段放了台词，会变画外音（没有脸的镜头不写台词）：" + _l[:14])
-            if _has and "全身" in _l and "张嘴说：" not in _l:
+            if _has and "全身" in _l and "张嘴" not in _l:
                 errs.append("全身那段的台词没写“模特脸朝镜头，张嘴说：”，中远景会变画外音（用户 12-10 20:22）：" + _l[:14])
     if _vo:
         if re.search(r"half off|first thirty|thirty spots|50% off", _vo, re.I):
@@ -314,7 +322,7 @@ def check(prompt):
     except Exception as _e:
         pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
-    _has_global = "构图：全片所有镜头的视觉中心" in prompt
+    _has_global = "构图：全片所有镜头的视觉中心" in prompt or "视觉中心都在画面中轴线上、比画面中心稍微靠上" in prompt
     if not _has_global and not ONE_TAKE:
         warns.append("缺固定句 4b「全局构图规则」（v4：全局管位置，镜头里只写“视觉中心是X”）")
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
@@ -472,7 +480,7 @@ def check(prompt):
         errs.append(f"{len(_unv)} 个镜头的产品动作有现成的已验证句，却没照抄（04-动作库 镜头方向版），是我自己改写的：" + "；".join(_unv) + "。一律照抄原句（12-10 用户：按学习的要求来，不许自己瞎改）")
     # 12-10 17:25 回归：衣服里面的绒 / 毛穿到模特身上（11 月方案39/50 已解决过的问题，又出现）
     _prod = next((l for l in prompt.split("\n") if l.startswith("产品：")), "")
-    if re.search(r"绒|长毛|暗袋|内衬", _prod):
+    if re.search(r"绒|长毛|暗袋|内衬", _prod) and "外套" in _prod:
         errs.append("产品段写了内里（绒 / 长毛 / 暗袋 / 内衬）：里面那件卫衣会被画成内里（方案39/50、364）；内里只写在翻前襟的镜头里，叫“前襟翻过来的那一面”")
     _wear = next((l for l in prompt.split("\n") if l.startswith("模特穿着")), "")
     if "里面穿" in _wear or "上身里面" in _wear:

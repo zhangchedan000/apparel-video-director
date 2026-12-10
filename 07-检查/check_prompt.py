@@ -350,8 +350,8 @@ def check(prompt):
     # ===== 12-10 360 复盘 =====
     if "麦克风" in prompt:
         errs.append("写了“麦克风”：模型会把麦克风画在他胸前（360）；声音段用“声音像近距离收音的”")
-    if mode == "数字人" and "卫衣" in prompt and not re.search(r"褶皱|和身体之间有空隙", prompt):
-        errs.append("内搭卫衣没写“胸前垂下来有自然的褶皱，和身体之间有空隙”：撑开外套后卫衣贴身，胸口会凸点（360）")
+    if mode == "数字人" and "卫衣" in prompt and not re.search(r"布面平整", prompt):
+        errs.append("内搭卫衣没写“胸口和腹部前面的布面平整光滑”：撑开外套后胸口会凸点、肚脐有轮廓（360；肚子轮廓可以有）")
     # 拉链：拉到哪都行，关键是拉到以后不再变（用户 12-10，362 对比 360）
     if re.search(r"前襟不再(翻开|打开)", prompt):
         warns.append("“前襟不再翻开”是否定句；写正面“拉上以后前襟一直合着”（362 稳、360 飘）")

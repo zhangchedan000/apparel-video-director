@@ -60,3 +60,9 @@ CN = "一二三四五六七八九十"
 def shot(n):
     """镜头标签，不写秒数（官方：精确时长不可靠；时长靠台词长短分）。"""
     return "镜头" + CN[n - 1] + "："
+
+def who(sentence):
+    """12-10 20:22：动作句前写明是模特做的（已验证句一个字不改，只在前面加主语）。"""
+    if sentence.startswith("镜头"): return "模特用" + sentence
+    if sentence.startswith(("双手", "两只手")): return "模特" + sentence
+    return sentence

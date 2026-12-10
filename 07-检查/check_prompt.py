@@ -16,6 +16,8 @@ SOLID = "每个动作都做完整、做扎实"
 VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像近距离收音的，贴近、清楚，"
          "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，模特低头、弯腰还是侧身，都不变大变小，不带回声；"
          "台词写在每个镜头的{}里；无背景音乐。")
+VOICE_ONE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像近距离收音的，贴近、清楚，"
+             "全片音量、音色、距离感始终一样，不管镜头推近还是拉回，模特低头、弯腰还是侧身，都不变大变小，不带回声；台词写在{}里；无背景音乐。")
 BANNED = {
     "站着不动": "不允许静止画面（11-29）",
     "傍晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
@@ -76,6 +78,7 @@ def check(prompt):
     if re.search(r"(?<!其)他(?!们)", re.sub(r"\{[^{}]*\}", "", _body)):
         errs.append("写了“他”：全部写“模特”（用户 12-10 20:22）")
     prompt = prompt.replace("人物", "模特")
+    ONE_TAKE = "全片一个连续镜头拍完" in prompt  # 12-10 20:32 融合框架（334 底子）
     prompt = re.sub(r"(?<!其)他(?!们)", "模特", prompt)
     lines = [l.strip() for l in prompt.splitlines() if l.strip()]
     title = lines[0] if lines else ""
@@ -111,7 +114,7 @@ def check(prompt):
             errs.append("后期配音版：声音段写“声音：无口播，无背景音乐，只有很轻的环境声。”")
         if "不说话" not in prompt:
             errs.append("后期配音版：要写“模特全程不说话”，不然会对口型 / 张嘴")
-    elif VOICE not in prompt:
+    elif VOICE not in prompt and not (ONE_TAKE and VOICE_ONE in prompt):
         errs.append("声音段不是定稿原句（12-03 定稿，12-10 去掉“领夹麦克风”）")
     if not DUB and "全片只有模特一个人在说话" not in prompt:
         errs.append("约束缺“全片只有模特一个人在说话，所有台词都是模特说的，有脸的镜头里嘴型和台词对上”（345/346/363/364 变旁白；12-10 用户定写法）")
@@ -155,9 +158,9 @@ def check(prompt):
                 errs.append(f"写了“{w}”：表情会做过头、显得诡异；用固定句「模特神态」（12-09）")
         if re.search(r"肚脐", prompt) or prompt.count("肚子") > 1:
             errs.append("肚子 / 肚脐描述过多，会把肚脐招出来；最多一句（12-09 用户定）")
-        n_move = len(re.findall(r"推近|拉回|拉远|往后退|往前推|拉到全身", prompt))
-        if n_move > 2:
-            errs.append(f"推 / 拉镜头写了 {n_move} 次：太多会生硬、晃；换景别用硬切，推拉最多 2 次（T1）")
+        n_move = len(re.findall(r"推近|拉回|拉远|往后退|往前推|拉到全身", "\n".join(l for l in prompt.split("\n") if SEG_RE.match(l)) if ONE_TAKE else prompt))
+        if n_move > (3 if ONE_TAKE else 2):
+            errs.append(f"推 / 拉镜头写了 {n_move} 次：太多会生硬、晃；换景别用硬切，推拉最多 2 次（T1）；一镜到底最多 3 次（334 成功 3 次、334-T1 四次部分成功）")
         if re.search(r"镜头跟着(往|移|下|上)|镜头追着", prompt):
             errs.append("写了“镜头跟着往下/追着”：视觉中心靠构图摆好，镜头不追着动，否则太晃（T1）")
         if "面部稳定" not in prompt:
@@ -295,7 +298,7 @@ def check(prompt):
         pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     _has_global = "构图：全片所有镜头的视觉中心" in prompt
-    if not _has_global:
+    if not _has_global and not ONE_TAKE:
         warns.append("缺固定句 4b「全局构图规则」（v4：全局管位置，镜头里只写“视觉中心是X”）")
     for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
         if "正中间" in _m.group(0) and "靠上" not in _m.group(0) and "偏上" not in _m.group(0) or (not _has_global and "靠上" not in _m.group(0) and "偏上" not in _m.group(0)):
@@ -309,7 +312,7 @@ def check(prompt):
     seg_lines = [l for l in lines if SEG_RE.match(l)]
     if seg_lines:
         miss = [(SEG_RE.match(l).group(1) + "-" + SEG_RE.match(l).group(2)) if SEG_RE.match(l).group(1) else l[:4] for l in seg_lines if "视觉中心" not in l]
-        if miss:
+        if miss and not ONE_TAKE:
             errs.append("这些段没写视觉中心：" + "、".join(miss) + " 秒（每个镜头按脚本定，写“视觉中心是X，在画面正中间稍微偏上”）")
         if re.search(r"胸口到胯部", prompt):
             errs.append("景别写了“胸口到胯部”，会切掉脸、口播变旁白（345）；中景写“从头顶到腰”")

@@ -352,8 +352,13 @@ def check(prompt):
         errs.append("写了“麦克风”：模型会把麦克风画在他胸前（360）；声音段用“声音像近距离收音的”")
     if mode == "数字人" and "卫衣" in prompt and not re.search(r"褶皱|和身体之间有空隙", prompt):
         errs.append("内搭卫衣没写“胸前垂下来有自然的褶皱，和身体之间有空隙”：撑开外套后卫衣贴身，胸口会凸点（360）")
-    if "挡风门襟" in prompt and re.search(r"拉到胸口|停在胸口", prompt):
-        errs.append("CLAW 有通长挡风门襟+高立领，拉链只写“完全敞开”或“一下拉到下巴、高立领立起来”；拉到胸口会穿模、状态来回跳（360）")
+    # 拉链：拉到哪都行，关键是拉到以后不再变（用户 12-10，362 对比 360）
+    if re.search(r"前襟不再(翻开|打开)", prompt):
+        warns.append("“前襟不再翻开”是否定句；写正面“拉上以后前襟一直合着”（362 稳、360 飘）")
+    for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+        _m = re.match(r"([\d.]+)-([\d.]+)秒", _l)
+        if _m and re.search(r"捏住拉链头[^。；]*拉到", _l) and float(_m.group(2)) - float(_m.group(1)) < 2.5:
+            errs.append("拉拉链的镜头不到 2.5 秒：360 这个镜头被压成 0.8 秒，拉链没拉完就切走，后面状态来回跳：" + _l[:12])
     if "红色暗袋" in prompt:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
             if re.search(r"撑|翻开|长毛的特写|长毛的近景|前襟里面", _l) and "暗袋的拉链拉着" not in _l:

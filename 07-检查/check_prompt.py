@@ -133,8 +133,7 @@ def check(prompt):
             warns.append("写了“一双手”：要写清楚哪只手抓哪一边，否则另一边会自己打开（346）")
         if "对着镜头说话" not in prompt and not DUB:
             errs.append("没写“对着镜头说话”，口播会变成画外旁白（346）")
-        if "阴天" in prompt:
-            warns.append("用了阴天，画面容易素；优先晴天（视觉冲击规则）")
+
         if "长袖" not in wear and "羽绒服" not in wear:
             warns.append("数字人模式：内搭没写明“长袖”")
 
@@ -219,6 +218,15 @@ def check(prompt):
     _scene = (re.search(r"场景：[^\n]*", prompt) or [""])[0] if re.search(r"场景：[^\n]*", prompt) else ""
     if _scene and len(re.findall(r"红色|黄色|橙色|蓝绿|亮红|亮黄|酒红|绿色|蓝色", _scene)) < 2:
         warns.append("场景里饱和色道具太少（视觉冲击规则：1–2 组和季节 / 产品配套的饱和色道具 + 白底或蓝天）")
+    # 第一个镜头必须有产品并展示卖点（877 播放反面案例：前 2.4 秒没产品，平均观看 1.35 秒）
+    if _segs0:
+        _f = _segs0[0]
+        if re.search(r"没穿外套|冷得发抖|发抖|缩着脖子|搓手|哈气取暖", _f):
+            errs.append("第一个镜头是剧情开头（冷得发抖 / 没穿外套），观众 1 秒就走（331：平均观看 1.35 秒）；第一秒亮出产品最强证据")
+        if not re.search(r"外套|裤|马甲|绒|毛|前襟|拉链|口袋|帽|产品|款", _f):
+            errs.append("第一个镜头里没有产品（331：前 2.4 秒没产品，0:01 就流失）")
+    if "阴天" in prompt:
+        warns.append("用了阴天，画面容易素；优先晴天（视觉冲击规则；331 灰白阴天）")
     # 核心只有展示产品：剧情 / 干活类动作提醒
     _plot = re.findall(r"劈柴|铲雪|扫雪|喂鸟|搬箱|修车|刮冰|缠灯|浇水|堆雪人|拖垃圾桶|撒盐|换灯泡|开车|做饭|遛狗|喝咖啡|打电话|推车", prompt)
     if _plot:

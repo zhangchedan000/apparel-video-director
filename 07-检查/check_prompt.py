@@ -17,7 +17,7 @@ VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速�
          "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，模特低头、弯腰还是侧身，都不变大变小，不带回声；"
          "台词写在每个镜头的{}里；无背景音乐。")
 VOICE_ONE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像近距离收音的，贴近、清楚，"
-             "全片音量、音色、距离感始终一样，不管镜头推近还是拉回，模特低头、弯腰还是侧身，都不变大变小，不带回声；台词写在{}里；无背景音乐。")
+             "全片音量、音色、距离感始终一样，不管镜头推近还是拉回，模特低头、弯腰还是侧身，都不变大变小，不带回声；台词写在每一段的{}里；无背景音乐。")
 BANNED = {
     "站着不动": "不允许静止画面（11-29）",
     "傍晚": "不写傍晚/夜晚，颜色会发暗发脏（296）",
@@ -222,6 +222,15 @@ def check(prompt):
     _vos = [v for v in re.findall(r"\{([^{}]+)\}", prompt) if len(re.findall(r"[A-Za-z]+", v)) >= 3]
     _vo = " ".join(_vos)
     PER_SHOT_VO = any(re.search(r"\{[^{}]*[A-Za-z]{3}[^{}]*\}", l) for l in prompt.split("\n") if SEG_RE.match(l))
+    if ONE_TAKE and not PER_SHOT_VO and not DUB:
+        errs.append("台词没写进每一段：融合框架里台词仍写在每一段“对着镜头说：{…}”（17:11 用户定；20:36 用户纠正 376/377）")
+    if ONE_TAKE and PER_SHOT_VO:
+        for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+            _has = re.search(r"\{[^{}]*[A-Za-z]{3}[^{}]*\}", _l)
+            if _has and "推近到" in _l and not re.search(r"脸|头顶", _l.split("。")[0]):
+                errs.append("推近到看不到脸的那段放了台词，会变画外音（没有脸的镜头不写台词）：" + _l[:14])
+            if _has and "全身" in _l and "张嘴说：" not in _l:
+                errs.append("全身那段的台词没写“模特脸朝镜头，张嘴说：”，中远景会变画外音（用户 12-10 20:22）：" + _l[:14])
     if _vo:
         if re.search(r"half off|first thirty|thirty spots|50% off", _vo, re.I):
             warns.append("口播写了折扣 / 名额（前三十半价）：必须是店里真实在做的活动，否则是虚假紧迫感（FTC）；没活动就用橙色购物车 CTA")

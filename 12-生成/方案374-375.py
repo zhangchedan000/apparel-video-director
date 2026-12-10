@@ -9,7 +9,8 @@ FUR=block("## 长毛质感句")
 PROD=card("CLAW毛里外套.md","产品段","黑色")
 def con(state):
     return block("## 约束通用句").replace("[状态]", state).replace("[产品]", card("CLAW毛里外套.md","约束专属句","黑色")).replace("[产品自带的字]","外套胸口的Logo")
-ZIP=lambda to: action("拉上外套").replace("[胸口 / 下巴]", to)
+ZIP=lambda to: action("CLAW 拉上外套").replace("[胸口就停住，挡风门襟盖住拉链，领口敞开着 / 下巴就停住，挡风门襟盖住拉链，高立领立起来贴住下巴]",
+    "胸口就停住，挡风门襟盖住拉链，领口敞开着" if to=="胸口" else "下巴就停住，挡风门襟盖住拉链，高立领立起来贴住下巴")
 OPEN=lambda c: fixed("敞开状态").replace("[酒红色]", c)
 
 # ===== 方案374：362 骨架（翻前襟 → 拉到胸口 → 侧身 → 口袋 → 全身 → 结尾）=====
@@ -27,7 +28,7 @@ A = f"""{head("方案374-雪地红色邮筒木栅栏-黑色款毛里外套-15秒
 {PROD}
 
 {shot(1)}{MCU}，镜头固定，{OPEN("酒红色")}，外套的帽子搭在模特背后。{action("CLAW 翻前襟")}；{FUR}；翻开时模特低头看一眼长毛，前襟放回去以后抬眼看着镜头笑一下，{say("Who knew this plain black jacket hides long striped fur, black and deep brown.")}视觉中心是翻开的长毛。
-{shot(2)}{MID}，镜头固定，外套的帽子搭在模特背后。一开始{OPEN("酒红色")}，两边前襟自然垂着。{ZIP("胸口")}；模特轻轻点一下头，{say("Zip it to the chest and it looks clean and simple again.", wide=True)}视觉中心是拉好的外套前片。
+{shot(2)}{MID}，镜头固定，外套的帽子搭在模特背后。一开始{OPEN("酒红色")}。{ZIP("胸口")}；模特轻轻点一下头，{say("Zip it to the chest and it looks clean and simple again.", wide=True)}视觉中心是拉好的外套前片。
 {shot(3)}{MID}，镜头固定，拉链头一直停在胸口，外套的帽子搭在模特背后。模特肩膀放松，身体转向镜头左边大约四十五度，让侧面对着镜头，再转回正面对着镜头，转回来时歪一下头，{say("Not bulky at all, and it sits right at the hip.", wide=True)}视觉中心是外套侧面的版型。
 {shot(4)}镜头左边那个腰部口袋的近景，画面下半部分留给手和衣服下摆，镜头固定，拉链头一直停在胸口。镜头左边那只手的食指从口袋拉链的顶端往下划到底部，口袋拉链一直拉着，这只手放下。视觉中心是这条细拉链口袋。
 {shot(5)}{FULL}，镜头固定，红色邮筒在模特身边，拉链头一直停在胸口，外套的帽子搭在模特背后。模特穿着{PANTS}和{SHOE}，往前迈一步，肩膀放松，笑着{say("Slim zip pockets on both sides, great with jeans and boots.", wide=True)}视觉中心是模特整个人。
@@ -53,7 +54,7 @@ B = f"""{head("方案375-雪地黄色拖拉机-黑色款毛里外套-15秒")}
 {PROD}
 
 {shot(1)}{MCU}，镜头固定，{OPEN("墨绿色")}，外套的帽子搭在模特背后。{action("CLAW 翻前襟")}；{FUR}；翻开时模特低头看一眼长毛，前襟放回去以后抬眼看着镜头笑一下，{say("Open this black jacket up and it's all long striped fur inside.")}视觉中心是翻开的长毛。
-{shot(2)}{MID}，镜头固定，外套的帽子搭在模特背后。一开始{OPEN("墨绿色")}，两边前襟自然垂着。{ZIP("下巴")}；高立领立起来贴住下巴；模特下巴往领子里一缩，{say("Zip it all the way up and the high collar blocks the wind.", wide=True)}视觉中心是立起来的高领。
+{shot(2)}{MID}，镜头固定，外套的帽子搭在模特背后。一开始{OPEN("墨绿色")}。{ZIP("下巴")}；模特下巴往领子里一缩，{say("Zip it all the way up and the high collar blocks the wind.", wide=True)}视觉中心是立起来的高领。
 {shot(3)}{MCU}，镜头固定，拉链头一直停在下巴。外套的帽子一开始搭在模特背后。{action("戴帽子")}；模特轻轻点一下头，{say("Pull the hood up,")}视觉中心是戴好的帽子。
 {shot(4)}{MCU}，镜头固定，外套的帽子戴在模特头上，拉链头一直停在下巴。{action("拉帽绳").replace("[银色绳头 / 黑色调节扣]","黑色调节扣")}；模特微微眯一下眼，嘴角一笑，{say("cinch it tight and your ears stay warm.")}视觉中心是收紧的帽子边。
 {shot(5)}镜头左边那个腰部口袋的近景，画面下半部分留给手和衣服下摆，镜头固定，外套的帽子戴在模特头上，拉链头一直停在下巴。镜头左边那只手的食指从口袋拉链的顶端往下划到底部，口袋拉链一直拉着，这只手放下。视觉中心是这条细拉链口袋。

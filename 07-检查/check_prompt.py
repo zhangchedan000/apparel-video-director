@@ -459,6 +459,13 @@ def check(prompt):
         errs.append("穿着写了“里面穿”：和外套“里面”的绒串在一起，卫衣会变成绒（方案50）；写“模特上身穿一件X卫衣，卫衣外面套着X款外套”")
     if re.search(r"外套里面|前襟里面|里面是一整片|里面正对着", prompt):
         errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
+    # 12-10 20:24 CLAW 拉拉链：用 361/362 原句；手先松开前襟；不用四色的插座句
+    if "挡风门襟" in prompt:
+        for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+            if re.search(r"拉链插座", _l):
+                errs.append("CLAW 拉拉链用了四色的插座句：CLAW 拉链头藏在挡风门襟下，手指捏不到会假拉；用已验证“CLAW 拉上外套”（361/362）：" + _l[:12])
+            if re.search(r"捏住拉链头，从下摆一下拉到", _l) and "双手松开前襟" not in _l:
+                errs.append("CLAW 拉拉链前没写“双手松开前襟”：手还抓着前襟就去拉，变成攥拳 / 一根手指假拉（363）：" + _l[:12])
     if _wear:
         if "从里到外" in _wear:
             errs.append("穿着段加了“（从里到外，全片完全一样）”：用户 12-10 20:18 不要")

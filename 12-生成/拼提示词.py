@@ -40,8 +40,9 @@ def unverified(desc): SOURCES.append("【未验证·我写的】" + desc)
 def report():
     out = "来源表：\n" + "\n".join("- " + x for x in SOURCES); SOURCES.clear(); return out
 
-def say(line):
-    """12-10 框架：台词写进镜头里。"""
+def say(line, wide=False):
+    """12-10 框架：台词写进镜头里。中景 / 全身（wide=True）用开口句，不然会变画外音（12-10 20:22）。"""
+    if wide: return fixed("开口说") + "{" + line + "}"
     return "对着镜头说：{" + line + "}"
 
 # ===== 12-10 17:25 融合优化 =====

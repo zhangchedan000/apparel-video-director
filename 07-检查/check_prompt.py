@@ -9,12 +9,12 @@
 import re, os
 import sys
 
-RHYTHM = "节奏：人物动作是正常速度，产品动作做得慢一点、稳一点、连贯，一次做到位；口播约1.3倍语速，语速偏快，说话不停顿。"
-SPEC = "画面规格：竖屏9:16，4K高清画质，细节丰富；用相机拍摄的真实视频，不加美颜、不加滤镜，人物脸部皮肤和衣服面料的纹理真实清晰。"
+RHYTHM = "节奏：模特动作是正常速度，产品动作做得慢一点、稳一点、连贯，一次做到位；口播约1.3倍语速，语速偏快，说话不停顿。"
+SPEC = "画面规格：竖屏9:16，4K高清画质，细节丰富；用相机拍摄的真实视频，不加美颜、不加滤镜，模特脸部皮肤和衣服面料的纹理真实清晰。"
 COLOR = "画面明亮通透，颜色真实饱满，黑色深、白色干净，不发灰，写实，像用相机拍的真实视频"
 SOLID = "每个动作都做完整、做扎实"
 VOICE = ("声音：主播本人的声音，全程用美式英语口播，语速偏快，约1.3倍语速；声音像近距离收音的，贴近、清楚，"
-         "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，他低头、弯腰还是侧身，都不变大变小，不带回声；"
+         "全片音量、音色、距离感始终一样，不管镜头远近、景别怎么切换，模特低头、弯腰还是侧身，都不变大变小，不带回声；"
          "台词写在每个镜头的{}里；无背景音乐。")
 BANNED = {
     "站着不动": "不允许静止画面（11-29）",
@@ -69,6 +69,14 @@ def _verified_patterns():
 
 def check(prompt):
     errs, warns = [], []
+    # 12-10 20:22 用户：不写“人物”“他”，全部写“模特”（模型不知道“人物”“他”指谁）
+    _body = "\n".join(l for l in prompt.splitlines() if "{" not in l or not l.strip().startswith("{"))
+    if "人物" in _body:
+        errs.append("写了“人物”：模型不知道指谁，全部写“模特”（用户 12-10 20:22）")
+    if re.search(r"(?<!其)他(?!们)", re.sub(r"\{[^{}]*\}", "", _body)):
+        errs.append("写了“他”：全部写“模特”（用户 12-10 20:22）")
+    prompt = prompt.replace("人物", "模特")
+    prompt = re.sub(r"(?<!其)他(?!们)", "模特", prompt)
     lines = [l.strip() for l in prompt.splitlines() if l.strip()]
     title = lines[0] if lines else ""
 
@@ -80,9 +88,9 @@ def check(prompt):
     ref = next((l for l in lines if l.startswith("参考图")), "")
     if not ref or "@=" not in ref:
         errs.append("缺少开头参考图行（参考图：@=…）")
-    mode = "数字人" if "@=人物" in ref else ("首帧图" if "@=首帧图" in ref else "图生视频")
-    if mode == "数字人" and "就是人物参考图里的这个男人，长相不变" not in prompt:
-        errs.append("数字人模式缺少“就是人物参考图里的这个男人，长相不变。”")
+    mode = "数字人" if ("@=模特" in ref or "@=人物" in ref) else ("首帧图" if "@=首帧图" in ref else "图生视频")
+    if mode == "数字人" and "就是模特参考图里的这个男人，长相不变" not in prompt:
+        errs.append("数字人模式缺少“就是模特参考图里的这个男人，长相不变。”")
     if mode == "数字人" and re.search(r"Avatar|Image ?1", prompt):
         errs.append("数字人模式不写 Avatar / Image 1")
     if mode == "首帧图" and "首帧图" not in prompt.replace(ref, ""):
@@ -102,14 +110,14 @@ def check(prompt):
         if "声音：无口播" not in prompt:
             errs.append("后期配音版：声音段写“声音：无口播，无背景音乐，只有很轻的环境声。”")
         if "不说话" not in prompt:
-            errs.append("后期配音版：要写“他全程不说话”，不然会对口型 / 张嘴")
+            errs.append("后期配音版：要写“模特全程不说话”，不然会对口型 / 张嘴")
     elif VOICE not in prompt:
         errs.append("声音段不是定稿原句（12-03 定稿，12-10 去掉“领夹麦克风”）")
-    if not DUB and "全片只有他一个人在说话" not in prompt:
-        errs.append("约束缺“全片只有他一个人在说话，所有台词都是他说的，有脸的镜头里嘴型和台词对上”（345/346/363/364 变旁白；12-10 用户定写法）")
+    if not DUB and "全片只有模特一个人在说话" not in prompt:
+        errs.append("约束缺“全片只有模特一个人在说话，所有台词都是模特说的，有脸的镜头里嘴型和台词对上”（345/346/363/364 变旁白；12-10 用户定写法）")
     # 12-10 否定句总清理：点名画面里本来没有的东西 = 把它请进画面
     for _neg, _fix in [(r"没有吊牌", "户外默认不写；卖场 / 货架场景才写"),
-                       (r"没有别的人", "写“画面里只有他一个人”"),
+                       (r"没有别的人", "写“画面里只有模特一个人”"),
                        (r"没有(招牌|车牌|价签|字幕|水印)|都没有文字", "写“全片出现的字只有[产品自带的字]”，道具写“纯色的表面”"),
                        (r"没有(开口|横条|黑边)|不多出别的(口袋|拉链)", "正面写内里是什么"),
                        (r"(不|没有)(碰|拉开)[^。；]{0,4}暗袋|暗袋[^。；]{0,12}不(碰|拉开)", "写“暗袋的拉链拉着，拉链头在最上面”"),
@@ -119,8 +127,8 @@ def check(prompt):
     if "不穿短裤" in prompt or "不光脚" in prompt:
         errs.append("写了否定句“不穿短裤，不光脚”：会把短裤、光脚带进画面；改成“两条腿从腰到脚踝都被长裤盖住，脚上一直穿着[鞋]”（12-10 357–359）")
 
-    # 4 人物穿着（数字人：不用灰色、写长袖）
-    wear = next((l for l in lines if l.startswith("人物穿着") or (l.startswith("人物：") and "穿" in l)), "")
+    # 4 模特穿着（数字人：不用灰色、写长袖）
+    wear = next((l for l in lines if l.startswith("模特穿着") or (l.startswith("模特：") and "穿" in l)), "")
     if mode == "数字人" and wear:
         body = wear.split("下身")[0]
         body = re.sub(r"[浅深]?灰色款", "", body)  # 产品本身是灰色款不算，只查内搭
@@ -132,19 +140,19 @@ def check(prompt):
             errs.append("数字人模式：穿着没按层次写，缺“全身只露出脸、脖子和双手”（345 光身子翻车）")
         if "看着镜头" not in prompt:
             errs.append("没写眼神（“眼睛看着镜头”），人会面无表情、不交流（346）")
-        _mood = (re.search(r"人物神态：[^\n]*", prompt) or [""])[0] if re.search(r"人物神态：[^\n]*", prompt) else ""
+        _mood = (re.search(r"模特神态：[^\n]*", prompt) or [""])[0] if re.search(r"模特神态：[^\n]*", prompt) else ""
         if not _mood:
-            errs.append("没写“人物神态：……”（设计层：按场景和脚本现写，用身体细节），人会木或诡异（346）")
+            errs.append("没写“模特神态：……”（设计层：按场景和脚本现写，用身体细节），人会木或诡异（346）")
         else:
             _cues = len(re.findall(r"眼|嘴角|笑|点头|头|眉|语气|肩", _mood))
             if _cues < 3:
-                warns.append("人物神态写得太少：至少写表情、眼神、语气里的 2–3 样身体细节（设计层）")
-            OLD_MOOD = "他说话时表情自然放松，嘴角微微上扬，说到满意的地方轻轻笑一下；头部有细微自然的动作，偶尔轻轻点一下头"
+                warns.append("模特神态写得太少：至少写表情、眼神、语气里的 2–3 样身体细节（设计层）")
+            OLD_MOOD = "模特说话时表情自然放松，嘴角微微上扬，说到满意的地方轻轻笑一下；头部有细微自然的动作，偶尔轻轻点一下头"
             if OLD_MOOD in _mood:
-                warns.append("人物神态照抄了例句：神态是设计层，按这条的场景和台词现写，别每条一样（12-09 晚）")
+                warns.append("模特神态照抄了例句：神态是设计层，按这条的场景和台词现写，别每条一样（12-09 晚）")
         for w in ("兴奋", "大笑", "惊讶", "一直笑", "一直瞪"):
             if w in prompt:
-                errs.append(f"写了“{w}”：表情会做过头、显得诡异；用固定句「人物神态」（12-09）")
+                errs.append(f"写了“{w}”：表情会做过头、显得诡异；用固定句「模特神态」（12-09）")
         if re.search(r"肚脐", prompt) or prompt.count("肚子") > 1:
             errs.append("肚子 / 肚脐描述过多，会把肚脐招出来；最多一句（12-09 用户定）")
         n_move = len(re.findall(r"推近|拉回|拉远|往后退|往前推|拉到全身", prompt))
@@ -153,7 +161,7 @@ def check(prompt):
         if re.search(r"镜头跟着(往|移|下|上)|镜头追着", prompt):
             errs.append("写了“镜头跟着往下/追着”：视觉中心靠构图摆好，镜头不追着动，否则太晃（T1）")
         if "面部稳定" not in prompt:
-            warns.append("没写“人物面部稳定不变形”（官方建议）")
+            warns.append("没写“模特面部稳定不变形”（官方建议）")
         if prompt.count("镜头固定") >= 3:
             warns.append("“镜头固定”写了3次以上：固定没问题，但确认每段是按构图需要选的，不是机械套用")
         if "一双手" in prompt:
@@ -239,7 +247,7 @@ def check(prompt):
     except Exception:
         pass
     if re.search(r"原图[^。；]{0,8}(不要|不穿|去掉)", prompt):
-        errs.append("写了“原图衣服不要”这类否定句：只正面写他穿了什么（用户 12-08）")
+        errs.append("写了“原图衣服不要”这类否定句：只正面写模特穿了什么（用户 12-08）")
     # 关键动作时长
     for _l in _segs0:
         _mm = SEG_RE.match(_l)
@@ -293,7 +301,7 @@ def check(prompt):
         if "正中间" in _m.group(0) and "靠上" not in _m.group(0) and "偏上" not in _m.group(0) or (not _has_global and "靠上" not in _m.group(0) and "偏上" not in _m.group(0)):
             errs.append("视觉中心写成了画面正中间：要写“在画面中轴线上、比画面中心稍微靠上的位置”（用户 12-09）：" + _m.group(0)[:20])
     for _m in re.finditer(r"视觉中心是([^，。]*)", prompt):
-        if re.search(r"脸和|和他的脸", _m.group(1)):
+        if re.search(r"脸和|和模特的脸", _m.group(1)):
             warns.append("视觉中心写了两样东西（“脸和…”）：一个镜头只定一个视觉中心（356）：" + _m.group(0)[:16])
     if re.search(r"中景", prompt) and "头顶离画面上沿" not in prompt:
         warns.append("中景没写头顶留空（“头顶离画面上沿只留一小段空”），头上会空一大截、重心掉下去（356）")
@@ -375,15 +383,15 @@ def check(prompt):
             continue
         if _hood_on and not re.search(r"帽子|帽绳", _l):
             errs.append("帽子戴上以后，这个镜头没写帽子状态，会掉（356）：" + _l[:12])
-        if not DUB and re.search(r"中景|全身|头顶", _l) and not re.search(r"对着镜头说(话|：)", _l) and "说完最后一句" not in _l:
-            errs.append("这个镜头看得到脸，但没写“他对着镜头说话”，会变旁白（345/356）：" + _l[:12])
+        if not DUB and re.search(r"中景|全身|头顶", _l) and not re.search(r"对着镜头说(话|：)|张嘴说：", _l) and "说完最后一句" not in _l:
+            errs.append("这个镜头看得到脸，但没写“模特对着镜头说话”，会变旁白（345/356）：" + _l[:12])
     for _l in _segs:
         if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
             warns.append("这段抬起 / 举起了手臂或东西，但同一句没写放下（354 手臂一直举着很僵）：" + _l[:12])
         if re.search(r"特写|近景", _l) and not re.search(r"产品：[^\n]*运动裤", prompt) and re.search(r"外套|前襟|袖", prompt) and "拉链" in prompt and not re.search(r"拉链(一直)?(完全)?(敞开|拉在|拉着|已经)|拉到胸口|拉到下巴|拉好|拉链头一直", _l) and "拉链头" not in _l and "没有人" not in _l:
             warns.append("特写 / 近景没写外套拉链状态（354 特写里外套自己拉上了）：" + _l[:12])
-    if re.search(r"他(右|左)手边", prompt) and "画面" not in re.search(r"他(右|左)手边[^。；]{0,20}", prompt).group(0):
-        warns.append("写了“他右/左手边”：模型会弄反，写成“在画面X边，也就是他的Y手边”，或让动作不依赖左右（354）")
+    if re.search(r"模特(右|左)手边", prompt) and "画面" not in re.search(r"模特(右|左)手边[^。；]{0,20}", prompt).group(0):
+        warns.append("写了“模特右/左手边”：模型会弄反，写成“在画面X边，也就是模特的Y手边”，或让动作不依赖左右（354）")
     if "从头顶到腰" in prompt:
         warns.append("中景只写“从头顶到腰”会被拍宽（354）；写“画面下沿在外套下摆下面一点”")
 
@@ -399,7 +407,7 @@ def check(prompt):
             errs.append("中景 / 中近景里撑开两边前襟：画面最大一块是内搭前胸和肚子，会凸点、出肚脐轮廓（361）；改成近景只拍一边长毛（12-10）：" + _l[:12])
     # ===== 12-10 360 复盘 =====
     if "麦克风" in prompt:
-        errs.append("写了“麦克风”：模型会把麦克风画在他胸前（360）；声音段用“声音像近距离收音的”")
+        errs.append("写了“麦克风”：模型会把麦克风画在模特胸前（360）；声音段用“声音像近距离收音的”")
     if mode == "数字人" and "卫衣" in prompt and not re.search(r"布面平整|布面平平整整", prompt):
         errs.append("内搭卫衣没写“胸口和腹部前面的布面平整光滑”：撑开外套后胸口会凸点、肚脐有轮廓（360；肚子轮廓可以有）")
     # 拉链：拉到哪都行，关键是拉到以后不再变（用户 12-10，362 对比 360）
@@ -421,7 +429,7 @@ def check(prompt):
     # 12-10 用户定：衣服的左右一律按画面写
     _lr = re.findall(r"(?<!画面)(?<!镜头)(?<!画面的)(左|右)(边前襟|边前片|胸|侧腰部|边袖|边裤脚|裤脚|大腿|侧胯前)", prompt)
     if _lr and re.search(r"产品：", prompt):
-        errs.append("衣服部位写了左右（" + "、".join(sorted(set(a+b for a,b in _lr)))[:40] + "）：他和镜头面对面，衣服的左边在画面右边，会弄反；一律写“镜头左边 / 镜头右边”（12-10 用户定）")
+        errs.append("衣服部位写了左右（" + "、".join(sorted(set(a+b for a,b in _lr)))[:40] + "）：模特和镜头面对面，衣服的左边在画面右边，会弄反；一律写“镜头左边 / 镜头右边”（12-10 用户定）")
     # 12-10 用户定：动作五要素（方向、接触）
     for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
         for _a in re.findall(r"[^。；]*(?:捏住|抓住|拉开|拉上|翻开|翻卷|撑开|戴到|装进)[^。；]*", _l):
@@ -442,34 +450,34 @@ def check(prompt):
                 _unv.append(_l[:14])
     if _unv:
         errs.append(f"{len(_unv)} 个镜头的产品动作有现成的已验证句，却没照抄（04-动作库 镜头方向版），是我自己改写的：" + "；".join(_unv) + "。一律照抄原句（12-10 用户：按学习的要求来，不许自己瞎改）")
-    # 12-10 17:25 回归：衣服里面的绒 / 毛穿到他身上（11 月方案39/50 已解决过的问题，又出现）
+    # 12-10 17:25 回归：衣服里面的绒 / 毛穿到模特身上（11 月方案39/50 已解决过的问题，又出现）
     _prod = next((l for l in prompt.split("\n") if l.startswith("产品：")), "")
     if re.search(r"绒|长毛|暗袋|内衬", _prod):
         errs.append("产品段写了内里（绒 / 长毛 / 暗袋 / 内衬）：里面那件卫衣会被画成内里（方案39/50、364）；内里只写在翻前襟的镜头里，叫“前襟翻过来的那一面”")
-    _wear = next((l for l in prompt.split("\n") if l.startswith("人物穿着")), "")
+    _wear = next((l for l in prompt.split("\n") if l.startswith("模特穿着")), "")
     if "里面穿" in _wear or "上身里面" in _wear:
-        errs.append("穿着写了“里面穿”：和外套“里面”的绒串在一起，卫衣会变成绒（方案50）；写“他上身穿一件X卫衣，卫衣外面套着X款外套”")
+        errs.append("穿着写了“里面穿”：和外套“里面”的绒串在一起，卫衣会变成绒（方案50）；写“模特上身穿一件X卫衣，卫衣外面套着X款外套”")
     if re.search(r"外套里面|前襟里面|里面是一整片|里面正对着", prompt):
         errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
     if _wear:
         if "从里到外" in _wear:
             errs.append("穿着段加了“（从里到外，全片完全一样）”：用户 12-10 20:18 不要")
-        if not re.match(r"人物穿着[^：:]*[：:]他", _wear):
-            errs.append("穿着段没写“他”：模型不知道“人物”是谁，衣服挂不到他身上（内搭消失、光上身）；写“他上身穿一件……”")
+        if not re.match(r"模特穿着[^：:]*[：:]模特", _wear):
+            errs.append("穿着段没写“模特”：模型不知道“模特”是谁，衣服挂不到模特身上（内搭消失、光上身）；写“模特上身穿一件……”")
     _ref = next((l for l in prompt.split("\n") if l.startswith("参考图")), "")
-    if re.search(r"人物[（(]只管[^）)]*身材", _ref):
-        errs.append("人物参考图写了“只管……身材”：人物图光着上身，等于让他照搬光身子（12-10 20:17）；写“只管他的脸和发型”")
+    if re.search(r"模特[（(]只管[^）)]*身材", _ref):
+        errs.append("模特参考图写了“只管……身材”：模特图光着上身，等于让模特照搬光身子（12-10 20:17）；写“只管模特的脸和发型”")
     if mode == "数字人" and "只管" not in _ref:
         errs.append("参考图没写各自管什么：没分配任务的参考图，模型会把不想要的特征也搬进来（官方指南；364 平铺图格纹画到胸前）；写“@=内里（只管前襟翻过来那一面的颜色和质感）”")
     # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
     _lines_all = prompt.split("\n")
-    # 穿着紧跟人物行
-    _ip = next((i for i, l in enumerate(_lines_all) if l.startswith("人物：")), None)
-    _wp = next((i for i, l in enumerate(_lines_all) if l.startswith("人物穿着")), None)
+    # 穿着紧跟模特行
+    _ip = next((i for i, l in enumerate(_lines_all) if l.startswith("模特：")), None)
+    _wp = next((i for i, l in enumerate(_lines_all) if l.startswith("模特穿着")), None)
     # 身体部位不带衣服
     for _w in ("脚下各留", "脚下留", "画面下沿在腰带", "下沿在腰带"):
         if _w in prompt:
-            errs.append(f"构图句写了“{_w}”：只写身体部位不带衣服，和穿着段抢同一个部位，参考图会赢（光脚 / 短裤腰头）；写“他脚上的[鞋]下面留一小段空”“画面下沿在外套下摆下面一点”（12-10）")
+            errs.append(f"构图句写了“{_w}”：只写身体部位不带衣服，和穿着段抢同一个部位，参考图会赢（光脚 / 短裤腰头）；写“模特脚上的[鞋]下面留一小段空”“画面下沿在外套下摆下面一点”（12-10）")
             break
     if re.search(r"(?<!穿着)(?<!靴的)(?<!靴子的)(?<!鞋的)双脚一直稳稳", prompt):
         warns.append("“双脚一直稳稳踩在地上”没带鞋：写“穿着[鞋]的双脚一直稳稳踩在地上”（12-10）")
@@ -477,13 +485,13 @@ def check(prompt):
     for _l in [l for l in _lines_all if SEG_RE.match(l)]:
         if re.search(r"镜头[一二三四五六七八九十]+，[^。]{0,12}全身", _l):
             if not re.search(r"牛仔裤|长裤|运动裤|裤", _l) or not re.search(r"靴|鞋", _l):
-                errs.append("全身镜头里没写他穿的裤子和鞋：这是全片唯一拍到腿脚的镜头，不写就回到参考图的短裤光脚（12-10 357–359）：" + _l[:12])
+                errs.append("全身镜头里没写模特穿的裤子和鞋：这是全片唯一拍到腿脚的镜头，不写就回到参考图的短裤光脚（12-10 357–359）：" + _l[:12])
             if not re.search(r"迈|换一下重心|重心|走|踏|跺|蹲", _l):
                 errs.append("全身镜头没有腿脚动作，人会立正、腿脚没人管（12-10；356 写“往前迈一步”是好的）：" + _l[:12])
             if "整个人" not in _l:
-                warns.append("全身镜头的视觉中心写“他整个人”，只写外套会让腿脚被忽略（12-10）：" + _l[:12])
+                warns.append("全身镜头的视觉中心写“模特整个人”，只写外套会让腿脚被忽略（12-10）：" + _l[:12])
     if re.search(r"站稳，双手自然垂下|双手垂在身体两边不动|双手[^。；]{0,6}不动", prompt):
-        errs.append("写了“站稳，双手自然垂下 / 双手垂在身体两边不动”：等于让他立正，人会死板（12-10 357–359）")
+        errs.append("写了“站稳，双手自然垂下 / 双手垂在身体两边不动”：等于让模特立正，人会死板（12-10 357–359）")
     # 动作衔接：不停顿 vs 停住
     if "不停顿、不僵硬" in prompt and re.search(r"就停住|停住", prompt):
         errs.append("动作句“一个动作顺势接下一个，不停顿”和镜头里“拉到X就停住”打架：固定句 6 改成“每个动作做到结束的样子就停住，再顺势接下一个动作”（12-10）")
@@ -496,9 +504,9 @@ def check(prompt):
         warns.append("有不拍脸的镜头，神态里“眼睛大部分时间看着镜头”要写成“有脸的镜头里，眼睛……”，不然会把脸塞进特写（12-10）")
     # 神态全程底子
     if mode == "数字人" and not DUB:
-        _mood2 = (re.search(r"人物神态：[^\n]*", prompt) or [""])[0] if re.search(r"人物神态：[^\n]*", prompt) else ""
+        _mood2 = (re.search(r"模特神态：[^\n]*", prompt) or [""])[0] if re.search(r"模特神态：[^\n]*", prompt) else ""
         if _mood2 and not (re.search(r"放松", _mood2) and re.search(r"细微|轻轻[^。；]{0,4}(动|点)", _mood2) and re.search(r"跟着手|看一眼[^。；]{0,10}再抬眼|抬眼看回", _mood2)):
-            warns.append("人物神态缺“全程底子”：表情放松、头和肩有细微动作、低头看产品时眼睛跟着手再抬眼（说法每条换，但这三样要有；12-10 死板）")
+            warns.append("模特神态缺“全程底子”：表情放松、头和肩有细微动作、低头看产品时眼睛跟着手再抬眼（说法每条换，但这三样要有；12-10 死板）")
         _face_segs = [l for l in _lines_all if SEG_RE.match(l) and "对着镜头说" in l]
         _bare = [l for l in _face_segs if not re.search(r"笑|点头|挑|歪|眨|抬眼|抬眉|眯|嘴角|耸|侧了?一下头|看一眼", l)]
         if _face_segs and len(_bare) > len(_face_segs) // 2:
@@ -565,6 +573,8 @@ def check(prompt):
                 _sec = (float(_m.group(2)) - float(_m.group(1))) if _m else 2.6
                 if _w > _sec * 4.6 + 2:
                     warns.append(f"这个镜头 {_sec:g} 秒，台词 {_w} 词，说不完会把镜头拖长：" + _l[:12])
+                if re.match(r"(镜头[一二三四五六七八九十]+：|[\d.]+-[\d.]+秒：镜头.，)(中景|全身)", _l) and "张嘴说" not in _l:
+                    errs.append("中景 / 全身镜头的台词没写开口句：脸小，模型当成画外音（用户 12-10 20:22）；写“模特脸朝镜头，张嘴说：{…}”：" + _l[:12])
                 if re.search(r"近景|特写", _l) and not re.search(r"中近景|头顶|脸", _l):
                     errs.append("没有脸的镜头里放了台词，会变旁白（12-10 框架：没有脸的镜头不写台词）：" + _l[:12])
             _ns = 0

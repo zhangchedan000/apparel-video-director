@@ -471,6 +471,21 @@ def check(prompt):
         errs.append("穿着写了“里面穿”：和外套“里面”的绒串在一起，卫衣会变成绒（方案50）；写“模特上身穿一件X卫衣，卫衣外面套着X款外套”")
     if re.search(r"外套里面|前襟里面|里面是一整片|里面正对着", prompt):
         errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
+    # 12-10 20:45 用户（374）：开头短裤；只翻一边；开场每条都是翻绒
+    _segl = [l for l in prompt.split("\n") if SEG_RE.match(l)]
+    if _segl and mode == "数字人" and not re.search(r"裤", _segl[0]):
+        errs.append("第一段没写模特穿的裤子：第一帧照模特参考图画成短裤，后面才换（用户 12-10 20:45，374）；第 0 秒那段写“模特穿着X裤子和X鞋”")
+    if re.search(r"翻开一个手掌宽", prompt) and not (re.search(r"往镜头右边翻开", prompt) and re.search(r"往镜头左边翻开", prompt)):
+        errs.append("内里只翻了一边：两边都要展示，先翻镜头右边那片，再翻镜头左边那片（用户 12-10 20:45）")
+    try:
+        import csv as _csv
+        _rows = list(_csv.reader(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "08-测试记录/测试记录.csv"), encoding="utf-8")))
+        _prod = "CLAW" if "挡风门襟" in prompt else ("四色" if "米色绒" in prompt else "")
+        _same = [r for r in _rows[1:] if len(r) > 7 and _prod and _prod in r[2]][-3:]
+        if _segl and re.search(r"翻开", _segl[0]) and _same and all("翻" in r[7] or "撑" in r[7] or "毛" in r[7] for r in _same):
+            errs.append("开场又是翻绒：最近几条同款都是翻绒开场（用户 12-10 20:45：开场每条换）")
+    except Exception:
+        pass
     # 12-10 20:26 拉链假拉：一根手指划拉链 / 去捏插座插拉链（用户：看前几天的提示词）
     for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
         if re.search(r"食指[^。；]{0,12}(划|顺着)", _l) and "拉链" in _l:

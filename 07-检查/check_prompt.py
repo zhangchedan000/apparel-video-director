@@ -89,8 +89,8 @@ def check(prompt):
         errs.append("约束缺“口播全程是他本人对着镜头说的，嘴型和台词对上，没有画外旁白”（345/346/356 变旁白）")
     if "衣服上没有吊牌" not in prompt:
         warns.append("没写“衣服上没有吊牌”")
-    if "不穿短裤，不光脚" not in prompt:
-        errs.append("人物穿着缺“不穿短裤，不光脚”")
+    if "不穿短裤" in prompt or "不光脚" in prompt:
+        errs.append("写了否定句“不穿短裤，不光脚”：会把短裤、光脚带进画面；改成“两条腿从腰到脚踝都被长裤盖住，脚上一直穿着[鞋]”（12-10 357–359）")
 
     # 4 人物穿着（数字人：不用灰色、写长袖）
     wear = next((l for l in lines if l.startswith("人物穿着") or (l.startswith("人物：") and "穿" in l)), "")
@@ -344,8 +344,53 @@ def check(prompt):
             warns.append("特写 / 近景没写外套拉链状态（354 特写里外套自己拉上了）：" + _l[:12])
     if re.search(r"他(右|左)手边", prompt) and "画面" not in re.search(r"他(右|左)手边[^。；]{0,20}", prompt).group(0):
         warns.append("写了“他右/左手边”：模型会弄反，写成“在画面X边，也就是他的Y手边”，或让动作不依赖左右（354）")
-    if "从头顶到腰" in prompt and "腰带" not in prompt:
-        warns.append("中景只写“从头顶到腰”会被拍宽（354）；写“画面下沿在腰带的位置”")
+    if "从头顶到腰" in prompt:
+        warns.append("中景只写“从头顶到腰”会被拍宽（354）；写“画面下沿在外套下摆下面一点”")
+
+    # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
+    _lines_all = prompt.split("\n")
+    # 穿着紧跟人物行
+    _ip = next((i for i, l in enumerate(_lines_all) if l.startswith("人物：")), None)
+    _wp = next((i for i, l in enumerate(_lines_all) if l.startswith("人物穿着")), None)
+    if mode == "数字人" and _ip is not None and _wp is not None and _wp != _ip + 1:
+        errs.append("人物穿着没有紧跟在“人物：”那行后面：前面的构图、动作句先提到他的身体，会按人物参考图（短裤光脚）定人（12-10 357–359）")
+    # 身体部位不带衣服
+    for _w in ("脚下各留", "脚下留", "画面下沿在腰带", "下沿在腰带"):
+        if _w in prompt:
+            errs.append(f"构图句写了“{_w}”：只写身体部位不带衣服，和穿着段抢同一个部位，参考图会赢（光脚 / 短裤腰头）；写“他脚上的[鞋]下面留一小段空”“画面下沿在外套下摆下面一点”（12-10）")
+            break
+    if re.search(r"(?<!穿着)(?<!皮靴的)(?<!靴子的)(?<!鞋的)双脚一直稳稳", prompt):
+        warns.append("“双脚一直稳稳踩在地上”没带鞋：写“穿着[鞋]的双脚一直稳稳踩在地上”（12-10）")
+    # 全身镜头：腿脚动作 + 裤子和鞋 + 整个人
+    for _l in [l for l in _lines_all if SEG_RE.match(l)]:
+        if re.search(r"镜头[一二三四五六七八九十]+，[^。]{0,12}全身", _l):
+            if not re.search(r"牛仔裤|长裤|运动裤|裤", _l) or not re.search(r"靴|鞋", _l):
+                errs.append("全身镜头里没写他穿的裤子和鞋：这是全片唯一拍到腿脚的镜头，不写就回到参考图的短裤光脚（12-10 357–359）：" + _l[:12])
+            if not re.search(r"迈|换一下重心|重心|走|踏|跺", _l):
+                errs.append("全身镜头没有腿脚动作，人会立正、腿脚没人管（12-10；356 写“往前迈一步”是好的）：" + _l[:12])
+            if "整个人" not in _l:
+                warns.append("全身镜头的视觉中心写“他整个人”，只写外套会让腿脚被忽略（12-10）：" + _l[:12])
+    if re.search(r"站稳，双手自然垂下|双手垂在身体两边不动|双手[^。；]{0,6}不动", prompt):
+        errs.append("写了“站稳，双手自然垂下 / 双手垂在身体两边不动”：等于让他立正，人会死板（12-10 357–359）")
+    # 动作衔接：不停顿 vs 停住
+    if "不停顿、不僵硬" in prompt and re.search(r"就停住|停住", prompt):
+        errs.append("动作句“一个动作顺势接下一个，不停顿”和镜头里“拉到X就停住”打架：固定句 6 改成“每个动作做到结束的样子就停住，再顺势接下一个动作”（12-10）")
+    # 光线例外要写明
+    if "从镜头这边照过来" in prompt and re.search(r"阳光从[^。；]{0,6}侧面", prompt) and not re.search(r"只有这个[^。；]{0,8}镜头，阳光从[^。；]{0,6}侧面", prompt):
+        errs.append("全局写了正面光，特写又写侧光，没标明例外：写“只有这个特写镜头，阳光从侧面……”（12-10）")
+    # 眼睛 vs 无脸镜头
+    _noface = any(re.search(r"画面里没有人|画面里只有[^。；]*手|不拍到脸", l) for l in _lines_all if SEG_RE.match(l))
+    if _noface and re.search(r"(?<!有脸的镜头里，)眼睛大部分时间看着镜头", prompt):
+        warns.append("有不拍脸的镜头，神态里“眼睛大部分时间看着镜头”要写成“有脸的镜头里，眼睛……”，不然会把脸塞进特写（12-10）")
+    # 神态全程底子
+    if mode == "数字人" and not DUB:
+        _mood2 = (re.search(r"人物神态：[^\n]*", prompt) or [""])[0] if re.search(r"人物神态：[^\n]*", prompt) else ""
+        if _mood2 and not (re.search(r"放松", _mood2) and re.search(r"细微|轻轻[^。；]{0,4}(动|点)", _mood2) and re.search(r"跟着手|看一眼[^。；]{0,10}再抬眼|抬眼看回", _mood2)):
+            warns.append("人物神态缺“全程底子”：表情放松、头和肩有细微动作、低头看产品时眼睛跟着手再抬眼（说法每条换，但这三样要有；12-10 死板）")
+        _face_segs = [l for l in _lines_all if SEG_RE.match(l) and "对着镜头说" in l]
+        _bare = [l for l in _face_segs if not re.search(r"笑|点头|挑|歪|眨|抬眼|抬眉|眯|嘴角|耸|侧了?一下头|看一眼", l)]
+        if _face_segs and len(_bare) > len(_face_segs) // 2:
+            warns.append(f"有脸的镜头里 {len(_bare)}/{len(_face_segs)} 个没写具体表情或小动作，人会死板（12-10）：每个镜头补一句（挑眉、歪头、笑着点头……）")
     for _l in _segs:
         if re.search(r"装进口袋|来回拉", _l):
             if "口袋布" not in _l:

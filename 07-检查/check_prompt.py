@@ -47,6 +47,27 @@ def split_prompts(text):
     return [p for p in parts if p.strip()]
 
 
+# ===== 12-10：动作句必须来自已验证句（画面方向版），防止我自己改写 =====
+def _verified_patterns():
+    import os
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    t = open(os.path.join(base, "04-动作库/已验证动作句.md"), encoding="utf-8").read()
+    a = t.index("## 已验证动作句——镜头方向版") if "## 已验证动作句——镜头方向版" in t else t.index("## 已验证动作句——画面方向版")
+    b = t.index("## 原始已验证句")
+    pats = {}
+    for line in t[a:b].splitlines():
+        m = re.match(r"\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$", line)
+        if not m or m.group(1) in ("动作", "---") or "照下面原表" in m.group(2):
+            continue
+        sent = m.group(2)
+        # 取第一个分句当“指纹”，[..] 当通配
+        parts = re.split(r"[；，]", sent)
+        head = parts[0] if len(parts[0]) >= 8 or len(parts) == 1 else parts[0] + "，" + parts[1]
+        rx = re.escape(head)
+        rx = re.sub(r"\\\[[^\]]*\\\]", ".{0,20}", rx)
+        pats[m.group(1)] = rx
+    return pats
+
 def check(prompt):
     errs, warns = [], []
     lines = [l.strip() for l in prompt.splitlines() if l.strip()]
@@ -396,6 +417,19 @@ def check(prompt):
                 warns.append("动作没写方向和距离（往哪边、到哪里）：" + _a[:24])
             if re.search(r"捏住|抓住", _a) and not re.search(r"拇指|食指|手指|手掌|双手|两只手|那只手", _a):
                 warns.append("动作没写怎么接触（哪只手、哪几根手指）：" + _a[:24])
+    # 动作句来源：产品动作必须是已验证句（镜头方向版）原句
+    try:
+        _vp = _verified_patterns()
+    except Exception as _e:
+        _vp = {}
+        warns.append("读不到已验证动作句文件：" + str(_e)[:40])
+    _unv = []
+    for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
+        if re.search(r"(捏住|捏着)[^。；]{0,8}拉链头|拉链插座|抓住帽子|捏住[^。；]{0,10}(绳头|调节扣)|捏住[^。；]{0,12}前襟|翻卷|装进口袋|捏起一点|插进两侧腰部口袋|透明杯举到", _l):
+            if not any(re.search(rx, _l) for rx in _vp.values()):
+                _unv.append(_l[:14])
+    if _unv:
+        errs.append(f"{len(_unv)} 个镜头的产品动作有现成的已验证句，却没照抄（04-动作库 镜头方向版），是我自己改写的：" + "；".join(_unv) + "。一律照抄原句（12-10 用户：按学习的要求来，不许自己瞎改）")
     # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
     _lines_all = prompt.split("\n")
     # 穿着紧跟人物行

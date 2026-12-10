@@ -347,7 +347,7 @@ def check(prompt):
     for _l in _segs:
         if re.search(r"平抬|抬到|举到|举起", _l) and not re.search(r"放下|垂下|垂到|移出画面|放回", _l):
             warns.append("这段抬起 / 举起了手臂或东西，但同一句没写放下（354 手臂一直举着很僵）：" + _l[:12])
-        if re.search(r"特写|近景", _l) and re.search(r"外套|前襟|袖", prompt) and "拉链" in prompt and not re.search(r"拉链(完全)?(敞开|拉在|拉着|已经)|拉到胸口|拉到下巴|拉好", _l) and "拉链头" not in _l and "没有人" not in _l:
+        if re.search(r"特写|近景", _l) and re.search(r"外套|前襟|袖", prompt) and "拉链" in prompt and not re.search(r"拉链(一直)?(完全)?(敞开|拉在|拉着|已经)|拉到胸口|拉到下巴|拉好|拉链头一直", _l) and "拉链头" not in _l and "没有人" not in _l:
             warns.append("特写 / 近景没写外套拉链状态（354 特写里外套自己拉上了）：" + _l[:12])
     if re.search(r"他(右|左)手边", prompt) and "画面" not in re.search(r"他(右|左)手边[^。；]{0,20}", prompt).group(0):
         warns.append("写了“他右/左手边”：模型会弄反，写成“在画面X边，也就是他的Y手边”，或让动作不依赖左右（354）")
@@ -397,7 +397,7 @@ def check(prompt):
         if _w in prompt:
             errs.append(f"构图句写了“{_w}”：只写身体部位不带衣服，和穿着段抢同一个部位，参考图会赢（光脚 / 短裤腰头）；写“他脚上的[鞋]下面留一小段空”“画面下沿在外套下摆下面一点”（12-10）")
             break
-    if re.search(r"(?<!穿着)(?<!皮靴的)(?<!靴子的)(?<!鞋的)双脚一直稳稳", prompt):
+    if re.search(r"(?<!穿着)(?<!靴的)(?<!靴子的)(?<!鞋的)双脚一直稳稳", prompt):
         warns.append("“双脚一直稳稳踩在地上”没带鞋：写“穿着[鞋]的双脚一直稳稳踩在地上”（12-10）")
     # 全身镜头：腿脚动作 + 裤子和鞋 + 整个人
     for _l in [l for l in _lines_all if SEG_RE.match(l)]:

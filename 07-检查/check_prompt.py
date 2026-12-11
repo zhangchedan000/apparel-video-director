@@ -349,7 +349,7 @@ def check(prompt):
         errs.append("场景段没写视觉中心句：“每个镜头里，正在展示的部位放在画面从上往下五分之二的高度、左右居中；画面下面四分之一拍到的只是腿、靴子或地面。”（用户 12-11：抖音画面在屏幕偏上）")
     if not _has_global and not ONE_TAKE:
         warns.append("缺固定句 4b「全局构图规则」（v4：全局管位置，镜头里只写“视觉中心是X”）")
-    for _m in re.finditer(r"视觉中心是[^。]*。", prompt):
+    for _m in re.finditer(r"视觉中心是[^。|，]*", prompt):
         if "正中间" in _m.group(0) and "靠上" not in _m.group(0) and "偏上" not in _m.group(0) or (not _has_global and "靠上" not in _m.group(0) and "偏上" not in _m.group(0)):
             errs.append("视觉中心写成了画面正中间：要写“在画面中轴线上、比画面中心稍微靠上的位置”（用户 12-09）：" + _m.group(0)[:20])
     for _m in re.finditer(r"视觉中心是([^，。]*)", prompt):
@@ -513,7 +513,7 @@ def check(prompt):
     if re.search(r"外套里面|前襟里面|里面是一整片|里面正对着", prompt):
         errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
     # 12-10 20:47 用户：照昨天之前的方案——一条只展示 2–3 个动作、提示词不庞大
-    _acts = sum(bool(re.search(p_, prompt)) for p_ in [r"翻开一个手掌宽", r"拉链拉到|把拉链[^。；]*拉到|向上把拉链", r"戴到头上", r"调节扣|绳头", r"装进口袋", r"倒一点水|倒水", r"翻卷到小腿", r"转向镜头[左右]边大约四十五度"])
+    _acts = sum(bool(re.search(p_, prompt)) for p_ in [r"翻开一个手掌宽", r"把拉链从下摆一直往上拉到|向上把拉链拉到|把拉链从领口一直往下拉到", r"戴到头上", r"调节扣|绳头", r"装进口袋", r"倒一点水|倒水", r"翻卷到小腿", r"转向镜头[左右]边大约四十五度"])
     if _acts > 3:
         errs.append(f"一条展示了 {_acts} 个动作：昨天之前的做法是一条只展示 2–3 个（用户 12-10 20:47）")
     if len(prompt) > 2300:
@@ -641,7 +641,7 @@ def check(prompt):
             errs.append("写内里的句子里出现“口袋”，会凭空多出口袋（四色外套）")
     if "米色绒" in prompt and re.search(r"没有开口|不多出别的口袋|没有口袋", prompt):
         errs.append("四色外套：不写“没有开口 / 不多出口袋”这类否定句，会把内袋招出来；约束写“两片前襟翻过来的那一面，从领口到下摆全部都是米色绒面”（354、12-10 17:25 去掉“外套里面”）")
-    if "米色绒" in prompt and "全部都是米色绒面" not in prompt and "翻开的那一面" in prompt:
+    if "米色绒" in prompt and "全部都是米色绒面" not in prompt and re.search(r"翻开的?那一面", prompt):
         errs.append("四色外套翻内里：约束缺“两片前襟翻过来的那一面，从领口到下摆全部都是米色绒面”（354）")
     if "口袋" in prompt and "米色绒" not in prompt and "只有这" not in prompt and "只有内里参考图里那一条" not in prompt and "只有两侧" not in prompt:
         warns.append("约束里没锁口袋数量：正面写“[部位]只有这X个口袋”")

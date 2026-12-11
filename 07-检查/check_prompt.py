@@ -269,9 +269,23 @@ def check(prompt):
                 if r["方案"] == _no2: continue
                 h = _grams(r["口播"])
                 if g and len(g & h) / len(g) > 0.3:
-                    warns.append(f"口播和方案{r['方案']}重复度 {len(g & h)*100//len(g)}%（口播也要不重复，按卖点和镜头顺序重写）")
+                    errs.append(f"口播和方案{r['方案']}重复度 {len(g & h)*100//len(g)}%：口播不能同质化，语言描述有无数种（用户 12-11 19:29）")
                 if _vo.split(".")[0].strip().lower() == r["口播"].split(".")[0].strip().lower():
-                    warns.append(f"开头钩子和方案{r['方案']}一模一样")
+                    errs.append(f"开头钩子和方案{r['方案']}一模一样（用户 12-11 19:29：口播不能同质化）")
+    except Exception:
+        pass
+    # 12-11 19:29 用户：口播不能同质化——结尾引导语不能老是同一句
+    try:
+        _ctas = [re.findall(r"[^.!?]*(?:cart|link)[^.!?]*", r["口播"], re.I) for r in list(_csv2.DictReader(open(_vf, encoding="utf-8")))[-5:]]
+        _mine = re.findall(r"[^.!?]*(?:cart|link)[^.!?]*", _vo or "", re.I)
+        for _c in _mine:
+            _cg = set(zip(*[re.findall(r"[a-z']+", _c.lower())[i:] for i in range(3)]))
+            for _o in sum(_ctas, []):
+                _og = set(zip(*[re.findall(r"[a-z']+", _o.lower())[i:] for i in range(3)]))
+                if _cg and len(_cg & _og) >= 3:
+                    errs.append("结尾引导语和最近几条差不多（Tap the orange cart and grab yours…）：每条换一种说法（用户 12-11 19:29）"); raise StopIteration
+    except StopIteration:
+        pass
     except Exception:
         pass
     if re.search(r"原图[^。；]{0,8}(不要|不穿|去掉)", prompt):

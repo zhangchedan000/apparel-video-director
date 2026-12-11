@@ -347,8 +347,11 @@ def check(prompt):
     if TABLE:
         _vl = [re.findall(r"\{([^{}]+)\}", l) for l in prompt.split("\n") if SEG_RE.match(l)]
         _vl = [v[0].strip() for v in _vl if v]
-        if len(_vl) > 1 and sum(1 for v in _vl[:-1] if v.endswith((".", "!", "?"))) > 1:
-            warns.append("中间几行台词用句号结尾，行和行之间会停顿（381 每处约 0.3 秒）：中间行用逗号结尾，一句话可以跨两行（12-11 19:35）")
+        if len(_vl) > 1 and any(v.endswith((".", "!", "?", ",", ";")) for v in _vl[:-1]):
+            errs.append("中间几行台词结尾有标点：行和行交界会停顿（388–394 停顿几乎都在这里）；在句子中间断行，中间行结尾不加标点，只有最后一行用句号（用户 12-11 23:33）")
+        _none = sum(1 for l in prompt.split("\n") if SEG_RE.match(l) and re.search(r"，无$|，无，", l.rstrip("| ").rstrip()))
+        if _none > 1:
+            errs.append(f"没有台词的行有 {_none} 行：全片最多一行，不然中间会空（用户 12-11 23:33：尽量不要停顿）")
     if TABLE and not all(k in prompt for k in ("用相机实拍的效果", "4K画质", "无美颜", "无滤镜")):
         errs.append("约束没写“用相机实拍的效果，4K画质；模特无美颜、无滤镜”（用户 12-11 13:24）")
     if TABLE:

@@ -547,8 +547,10 @@ def check(prompt):
     _ref = next((l for l in prompt.split("\n") if l.startswith("参考图")), "")
     if re.search(r"模特[（(]只管[^）)]*身材", _ref):
         errs.append("模特参考图写了“只管……身材”：模特图光着上身，等于让模特照搬光身子（12-10 20:17）；写“只管模特的脸和发型”")
-    if mode == "数字人" and "只管" not in _ref:
-        errs.append("参考图没写各自管什么：没分配任务的参考图，模型会把不想要的特征也搬进来（官方指南；364 平铺图格纹画到胸前）；写“@=内里（只管前襟翻过来那一面的颜色和质感）”")
+    # 12-11 19:25 用户：提示词里都不要括号（参考图不写“（只管……）”）
+    _rest = prompt.split("\n", 1)[1] if "\n" in prompt else ""
+    if re.search(r"[（(]", _rest):
+        errs.append("提示词里有括号：用户 12-11 19:25 定，以后都不要括号")
     # ===== 12-10 冲突审查：同一个对象全片只有一种说法 =====
     _lines_all = prompt.split("\n")
     # 穿着紧跟模特行

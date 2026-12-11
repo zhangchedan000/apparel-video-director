@@ -353,7 +353,7 @@ def check(prompt):
             if re.search(r"\{[^{}]*[A-Za-z]{3}", _l) and re.search(r"：(中景|近景)", _l) and "脸一直在画面里" not in _l:
                 errs.append("中景 / 近景说话的行没写“模特的脸一直在画面里”：镜头会只拍腿，说话没脸（389、390）：" + _l[:12])
         _segs_t = [l for l in prompt.split("\n") if SEG_RE.match(l)]
-        _outer = re.search(r"(羽绒服|夹克|外套)[^；。]{0,10}(拉链(敞开|拉到[^，；。]+))", _wear)
+        _outer = re.search(r"(羽绒服|夹克|外套)[^；。]{0,10}(拉链(敞开|拉到[^，；。]+))", next((l for l in prompt.split("\n") if l.startswith(("模特：", "人物穿着", "模特穿着"))), ""))
         if "加绒运动裤" in prompt and _outer and _segs_t and "拉链" not in _segs_t[0]:
             errs.append(f"外层上衣的拉链状态（{_outer.group(2)}）只写在穿着段：第一行也要写一次，不然模型自己改（388–390）（12-11 23:39）")
         _none = sum(1 for l in prompt.split("\n") if SEG_RE.match(l) and re.search(r"，无$|，无，", l.rstrip("| ").rstrip()))

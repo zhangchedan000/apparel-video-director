@@ -323,12 +323,14 @@ def check(prompt):
         pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     _has_global = "构图：全片所有镜头的视觉中心" in prompt or "放在画面从上往下五分之二的高度" in prompt
-    if TABLE and "镜头像拿着稳定器拍的" not in prompt:
-        errs.append("场景段没写运镜句（全片一个连续镜头，像稳定器拍的，推近拉远慢慢连续过去）：运镜生硬、硬切（用户 12-11，381）")
+    if TABLE and "像真人拿着相机手持拍的" not in prompt:
+        errs.append("场景段没写运镜句（全片一个连续镜头，像真人拿着相机手持拍的，轻微自然晃动）：运镜生硬（用户 12-11）")
+    if TABLE and not all(k in prompt for k in ("用相机实拍的效果", "4K画质", "无美颜", "无滤镜")):
+        errs.append("约束没写“用相机实拍的效果，4K画质；模特无美颜、无滤镜”（用户 12-11 13:24）")
     if TABLE:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
             if re.search(r"，固定，", _l):
-                errs.append("分镜运镜写了“固定”：一动不动显得生硬（用户 12-11）；写慢慢推近 / 慢慢拉远 / 慢慢往左绕一点：" + _l[:12])
+                errs.append("分镜运镜写了“固定”：一动不动显得生硬（用户 12-11）；写手持推近 / 手持拉远 / 往左绕一点：" + _l[:12])
     if TABLE and "放在画面从上往下五分之二的高度" not in prompt:
         errs.append("场景段没写视觉中心句：“每个镜头里，正在展示的部位放在画面从上往下五分之二的高度、左右居中；画面下面四分之一拍到的只是腿、靴子或地面。”（用户 12-11：抖音画面在屏幕偏上）")
     if not _has_global and not ONE_TAKE:

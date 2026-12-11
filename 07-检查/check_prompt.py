@@ -693,11 +693,42 @@ def check(prompt):
     return mode, errs, warns
 
 
+def _sig(p):
+    """12-11 19:46 用户：三个方案都重复了（虽然不是一款产品）。取一条的骨架：景别顺序、每行去掉产品词后的动作、穿着下装和鞋、结尾。"""
+    rows = [l for l in p.splitlines() if re.match(r"^\|\s*\d+\s*\|", l)]
+    cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
+    shots = tuple(c[2] for c in cells if len(c) > 2)
+    acts = [re.sub(r"(蓝|棕|黑|灰|军绿|墨绿|酒红|芥末黄)色?", "", c[4]) for c in cells if len(c) > 4]
+    wear = re.search(r"模特下身穿([^；。]*)", p)
+    return shots, acts, (wear.group(1) if wear else "")
+
+def cross_check(prompts):
+    errs = []
+    sigs = [(p.strip().splitlines()[0][:6], _sig(p)) for p in prompts]
+    for i in range(len(sigs)):
+        for j in range(i + 1, len(sigs)):
+            (a, (sa, aa, wa)), (b, (sb, ab, wb)) = sigs[i], sigs[j]
+            if sa and sa == sb:
+                errs.append(f"{a} 和 {b} 景别顺序一模一样：每条换结构（用户 12-11 19:46：三个方案都重复了）")
+            same = sum(1 for x in aa if x in ab)
+            if aa and same >= 3:
+                errs.append(f"{a} 和 {b} 有 {same} 行画面动作一模一样：动作顺序、组合、结尾都要换（用户 12-11 19:46）")
+            if wa and wa == wb:
+                errs.append(f"{a} 和 {b} 下装和鞋一模一样（{wa[:16]}）：穿搭也要换（用户 12-11 19:46）")
+    return errs
+
 def main(paths):
     bad = 0
     for path in paths:
         with open(path, encoding="utf-8") as f:
-            for p in split_prompts(f.read()):
+            _all = split_prompts(f.read())
+            _cx = cross_check(_all) if len(_all) > 1 else []
+            if _cx:
+                print("\n== 同一批方案之间（用户 12-11 19:46：不能重复）❌")
+                for e in _cx:
+                    print("  ❌", e)
+                bad += 1
+            for p in _all:
                 mode, errs, warns = check(p)
                 title = p.strip().splitlines()[0]
                 status = "✅ 通过" if not errs else f"❌ {len(errs)} 个错误"

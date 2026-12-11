@@ -470,6 +470,8 @@ def check(prompt):
     # ===== 12-10 360 复盘 =====
     if re.search(r"(?<!隐藏式)麦克风", prompt):
         errs.append("写了“麦克风”：模型会把麦克风画在模特胸前（360）；用户 12-11 定写“主播身上戴着隐藏式麦克风”")
+    if TABLE and re.search(r"拉链一开始敞开|拉链敞开", prompt) and "整条前拉链只有一个拉链头，停在下摆底端" not in prompt:
+        errs.append("外套敞开没写拉链头在哪：领口左右会多出拉链头（386）；写“外套前面的拉链完全敞开，整条前拉链只有一个拉链头，停在下摆底端；领口两边的拉链顶端平平地收住”（用户 12-11 20:20）")
     if TABLE and "隐藏式麦克风" not in prompt:
         errs.append("声音段没写“主播身上戴着隐藏式麦克风……音量都不变”：声音会随镜头变大变小（用户 12-11 20:19，387 拉到全身掉了 9dB）")
     if mode == "数字人" and "卫衣" in prompt and not re.search(r"布面平整|布面平平整整", prompt):

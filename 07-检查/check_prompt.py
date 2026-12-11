@@ -276,7 +276,8 @@ def check(prompt):
         pass
     # 12-11 19:29 用户：口播不能同质化——结尾引导语不能老是同一句
     try:
-        _ctas = [re.findall(r"[^.!?]*(?:cart|link)[^.!?]*", r["口播"], re.I) for r in list(_csv2.DictReader(open(_vf, encoding="utf-8")))[-5:]]
+        _no3 = (re.search(r"方案(\d+)", title) or [None, ""])[1]
+        _ctas = [re.findall(r"[^.!?]*(?:cart|link)[^.!?]*", r["口播"], re.I) for r in [r for r in _csv2.DictReader(open(_vf, encoding="utf-8")) if r["方案"] != _no3][-5:]]
         _mine = re.findall(r"[^.!?]*(?:cart|link)[^.!?]*", _vo or "", re.I)
         for _c in _mine:
             _cg = set(zip(*[re.findall(r"[a-z']+", _c.lower())[i:] for i in range(3)]))

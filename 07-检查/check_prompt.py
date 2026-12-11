@@ -548,6 +548,8 @@ def check(prompt):
     if re.search(r"模特[（(]只管[^）)]*身材", _ref):
         errs.append("模特参考图写了“只管……身材”：模特图光着上身，等于让模特照搬光身子（12-10 20:17）；写“只管模特的脸和发型”")
     # 12-11 19:25 用户：提示词里都不要括号（参考图不写“（只管……）”）
+    if re.search(r"@=?内里(?!细节)", prompt):
+        errs.append("参考图写了统称“@=内里”：写具体的“@=内里细节”（用户 12-11 19:26）")
     _rest = prompt.split("\n", 1)[1] if "\n" in prompt else ""
     if re.search(r"[（(]", _rest):
         errs.append("提示词里有括号：用户 12-11 19:25 定，以后都不要括号")

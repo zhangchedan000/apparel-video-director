@@ -89,7 +89,7 @@ def check(prompt):
     if re.search(r"(?<!其)他(?!们)", re.sub(r"\{[^{}]*\}", "", _body)):
         errs.append("写了“他”：全部写“模特”（用户 12-10 20:22）")
     prompt = prompt.replace("人物", "模特")
-    ONE_TAKE = "全片一个连续镜头拍完" in prompt  # 12-10 20:32 融合框架（334 底子）
+    ONE_TAKE = "全片一个连续镜头" in prompt  # 12-10 20:32 融合框架（334 底子）；12-11 手持运镜句也算
     prompt = re.sub(r"(?<!其)他(?!们)", "模特", prompt)
     lines = [l.strip() for l in prompt.splitlines() if l.strip()]
     title = lines[0] if lines else ""

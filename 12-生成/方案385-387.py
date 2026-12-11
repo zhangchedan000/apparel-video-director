@@ -13,7 +13,7 @@ HEAD = "| 序号 | 时间 | 景别 | 机位/运镜 | 画面动作 | 展示的卖
 def wear(color, jacket):
     return f"模特：就是模特参考图里的这个男人，长相不变。模特上身穿一件{color}素面加厚长袖圆领卫衣，宽松，卫衣面料厚实，肚子前面的布面平平整整，袖子到手腕；卫衣外面套着{jacket}；模特下身穿{PANTS}，脚上穿{SHOE}。"
 def row(n, t, shot, cam, act, sell, line=None):
-    return f"| {n} | {t} | {shot} | {cam} | {act} | {sell} | " + ("{" + line + "}" if line else "（无）") + " |"
+    return f"| {n} | {t} | {shot} | {cam} | {act} | {sell} | " + ("{" + line + "}" if line else "无") + " |"
 VOICE = "{}的美国男人，{}，音量适中，全片音量不变；主播身上戴着隐藏式麦克风，声音一直贴近、清楚，镜头推近、拉远、拍全身时音量都不变；美式英语口播，语速偏快，约1.3倍；全片只有模特一个人在说话；无背景音乐。"
 def build(title, ref, scene, c, color, jacket, prop, voice, rows):
     return "\n".join([title, ref, "场景：" + scene + VC + CAM, wear(color, jacket), prod(c), "道具：" + prop, "声音：" + voice, "分镜脚本：", HEAD] + rows + [con(c)])

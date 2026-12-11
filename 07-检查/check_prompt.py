@@ -655,7 +655,7 @@ def check(prompt):
             errs.append("写内里的句子里出现“口袋”，会凭空多出口袋（四色外套）")
     if "米色绒" in prompt and re.search(r"没有开口|不多出别的口袋|没有口袋", prompt):
         errs.append("四色外套：不写“没有开口 / 不多出口袋”这类否定句，会把内袋招出来；约束写“两片前襟翻过来的那一面，从领口到下摆全部都是米色绒面”（354、12-10 17:25 去掉“外套里面”）")
-    if "米色绒" in prompt and "全部都是米色绒面" not in prompt and re.search(r"翻开的?那一面", prompt):
+    if "米色绒" in prompt and "外套" in (re.search(r"产品：[^\n]*", prompt) or [""])[0] and "全部都是米色绒面" not in prompt and re.search(r"翻开的?那一面", prompt):
         errs.append("四色外套翻内里：约束缺“两片前襟翻过来的那一面，从领口到下摆全部都是米色绒面”（354）")
     if "口袋" in prompt and "米色绒" not in prompt and "只有这" not in prompt and "只有内里参考图里那一条" not in prompt and "只有两侧" not in prompt:
         warns.append("约束里没锁口袋数量：正面写“[部位]只有这X个口袋”")

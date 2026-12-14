@@ -22,7 +22,7 @@ A="\n".join(["方案406-室内滑冰场场边-黑色款毛里外套-15秒","参�
  row(2,"中景","手持，轻轻晃",f"{R}；{FACE}","暗袋","the right side has it too, plus a red zip pocket inside"),
  row(3,"近景，腰部","手持，轻轻晃",f"{O}。{POCK}。视觉中心是腰部拉链口袋","拉链侧袋"),
  row(4,M,"手持，往后退一步",f"{O}。{ARMS}；{FACE}。视觉中心是抬起的肩膀和袖子","活动不卡","arms all the way up and nothing pulls across the back"),
- row(5,"全身","手持，往后退两步拉远",f"{O}。模特往前迈一步站稳；{TALK}。视觉中心是外套的高立领和长度","版型利落","the matte shell and tall collar keep the look clean and sharp"),
+ row(5,"全身","手持，往后退两步",f"{O}。模特往前迈一步站稳；{TALK}。视觉中心是外套的高立领和长度","版型利落","the matte shell and tall collar keep the look clean and sharp"),
  row(6,"全身","手持，轻轻晃",f"{O}。{TALK}，说完笑着点一下头的那一刻，视频结束。视觉中心是模特胸口的外套","下单","If you always run cold, this is your jacket, link is below."),
  CON])
 os.makedirs("/tmp/out",exist_ok=True); open("/tmp/out/406.txt","w",encoding="utf-8").write(A+"\n"); print(len(A)); print(report())

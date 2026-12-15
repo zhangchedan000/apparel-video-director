@@ -201,9 +201,14 @@ def check(prompt):
         if "停" not in _m.group(0) and "拉链头一直" not in prompt:
             warns.append("拉拉链没写结束状态（“拉到X就停住”+停住后的样子），后面会自己再拉（346/351）：" + _m.group(0)[:14])
             break
+    _props_txt = "".join(l for l in prompt.split("\n") if l.startswith("道具"))
     for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
         if "长毛" in _l and re.search(r"发亮|光泽|油亮|亮晶晶|闪亮", _l):
             errs.append("长毛写了发亮 / 光泽：会做成塑料反光，长毛写“柔和的丝光、细碎的光点”（12-10 塑料感）：" + _l[:12])
+        if re.search(r"装进(裤子)?口袋", _l) and not re.search(r"(一开始|已经)(就)?拿着(一部)?(黑色)?手机|手里拿着(一部)?(黑色)?手机", _l + _props_txt):
+            errs.append("装手机没写手机一开始在哪只手里：手机会凭空出现、两只手乱掏、穿模（399）；写“镜头右边那只手一开始就拿着手机”：" + _l[:12])
+        if re.search(r"推开门|推门|走出门", _l) and not re.search(r"一直站在门(外|里)", prompt):
+            errs.append("写了进出门却没写最后一直站在门外还是门里：会推门出去又推门进来（399）；展示视频尽量不写进出门：" + _l[:12])
         if re.search(r"特写|(?<!中)近景", _l) and re.search(r"长毛|米色绒|绒面", _l) and not re.search(r"又密又厚，顺着往下倒伏|又密又软", _l):
             warns.append("毛 / 绒的特写镜头里没写质感句（长毛：固定句里的哑光长毛质感句；米色绒：又密又软、细绒毛、按下去陷进去、松手又鼓回来），看着假、没购买欲（346）：" + _l[:12])
     if re.search(r"平铺", prompt) and re.search(r"拉链敞开", prompt) and not re.search(r"完全分开|已经翻开|摊开平", prompt):

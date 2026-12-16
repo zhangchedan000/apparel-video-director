@@ -365,6 +365,12 @@ def check(prompt):
         if _none > 1:
             errs.append(f"没有台词的行有 {_none} 行：全片最多一行，不然中间会空（用户 12-11 23:33：尽量不要停顿）")
     _lines = [l for l in prompt.split("\n") if l.strip()]
+    _ref = next((l for l in prompt.split("\n") if l.startswith("参考图")), "")
+    if TABLE and _ref:
+        for _seg in _ref.split("：",1)[-1].split("；"):
+            _seg=_seg.strip("。 ")
+            if _seg.startswith("@=") and not _seg.startswith("@=模特") and "，是" not in _seg:
+                errs.append("参考图没识别商品：「"+_seg[:16]+"」后面要跟一句“，是……”说清是什么商品、哪一面（用户 12-16 14:47，马甲穿模）")
     _con = "".join(l for l in prompt.split("\n") if l.startswith("约束"))
     if TABLE and re.search(r"只长在外套上|卫衣全程是", _con):
         errs.append("约束里写了反向强调（“只长在外套上”“卫衣全程是…”）：越强调越容易串，卫衣可能变米白（用户 12-16 13:07）；把穿着那行的衣服层次写清楚就行")

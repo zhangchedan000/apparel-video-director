@@ -367,10 +367,10 @@ def check(prompt):
     _lines = [l for l in prompt.split("\n") if l.strip()]
     _con = "".join(l for l in prompt.split("\n") if l.startswith("约束"))
     if TABLE and "红色拉链暗袋" in prompt and "短绒毛" in prompt:
-        if "都只在外套里面" not in _con or not re.search(r"卫衣全程是[^；]*素面圆领卫衣", _con):
-            errs.append("CLAW 约束没锁外套里面和卫衣：内里会长到卫衣上、卫衣变半拉链（408）；约束写「外套翻开那一面的短绒毛、后背那片米色小菱形暗纹里布和红白条纹织带都只在外套里面；卫衣全程是X色素面圆领卫衣，领口一圈圆领，胸口平平整整一整片X色」")
-        if "米色小菱形暗纹里布" not in prompt:
-            errs.append("CLAW 产品段没写后背那片米色小菱形暗纹里布和红白条纹织带：参考图里有，模型会自己乱放（408）")
+        if "都只长在外套上" not in _con or not re.search(r"卫衣全程是[^；]*素面圆领卫衣", _con):
+            errs.append("CLAW 约束没锁外套里面和卫衣：内里会长到卫衣上、卫衣变半拉链（408）；约束写「前襟翻开那一面的短绒毛、后背那一面的米色小菱形暗纹布和红白条纹织带都只长在外套上；卫衣全程是X色素面圆领卫衣，领口一圈圆领，胸口平平整整一整片X色」")
+        if "米色小菱形暗纹布" not in prompt:
+            errs.append("CLAW 产品段没写后背那一面的米色小菱形暗纹布和红白条纹织带：参考图里有，模型会自己乱放（408）")
     if TABLE and not (len(_lines) > 1 and _lines[1].strip() == "画质：用相机拍摄的真实视频，4K高清画质，细节丰富；模特无美颜、无滤镜，脸部皮肤和衣服面料的纹理真实清晰。"):
         errs.append("名字下面第一行必须是画质句「画质：用相机拍摄的真实视频，4K高清画质…」（用户 12-16：画质放最上面）")
     _scene = "".join(l for l in prompt.split("\n") if l.startswith("场景"))
@@ -494,10 +494,12 @@ def check(prompt):
         if re.search(r"^[^。]*(中景|中近景)[^\n]*(两边前襟[^。；]{0,8}撑|两只手同时把两边前襟)", _l):
             errs.append("中景 / 中近景里撑开两边前襟：画面最大一块是内搭前胸和肚子，会凸点、出肚脐轮廓（361）；改成近景只拍一边长毛（12-10）：" + _l[:12])
     # ===== 12-10 360 复盘 =====
-    if re.search(r"(?<!隐藏式)麦克风", prompt):
+    if re.search(r"(?<!隐藏式)麦克风(?!藏在衣服里面)", prompt):
         errs.append("写了“麦克风”：模型会把麦克风画在模特胸前（360）；用户 12-11 定写“主播身上戴着隐藏式麦克风”")
     if TABLE and re.search(r"拉链一开始敞开|拉链敞开", prompt) and "整条前拉链只有一个拉链头，停在下摆底端" not in prompt:
         errs.append("外套敞开没写拉链头在哪：领口左右会多出拉链头（386）；写“外套前面的拉链完全敞开，整条前拉链只有一个拉链头，停在下摆底端；领口两边的拉链顶端平平地收住”（用户 12-11 20:20）")
+    if TABLE and "隐藏式麦克风" in prompt and "画面里看不见" not in prompt:
+        errs.append("隐藏麦句没写“麦克风藏在衣服里面，画面里看不见”：麦克风会露在胸口（408）")
     if TABLE and "隐藏式麦克风" not in prompt:
         errs.append("声音段没写“主播身上戴着隐藏式麦克风……音量都不变”：声音会随镜头变大变小（用户 12-11 20:19，387 拉到全身掉了 9dB）")
     if mode == "数字人" and "卫衣" in prompt and not re.search(r"布面平整|布面平平整整", prompt):

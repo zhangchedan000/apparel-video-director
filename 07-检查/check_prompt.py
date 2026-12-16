@@ -364,8 +364,18 @@ def check(prompt):
         _none = sum(1 for l in prompt.split("\n") if SEG_RE.match(l) and re.search(r"，无$|，无，", l.rstrip("| ").rstrip()))
         if _none > 1:
             errs.append(f"没有台词的行有 {_none} 行：全片最多一行，不然中间会空（用户 12-11 23:33：尽量不要停顿）")
-    if TABLE and not all(k in prompt for k in ("用相机实拍的效果", "4K画质", "无美颜", "无滤镜")):
-        errs.append("约束没写“用相机实拍的效果，4K画质；模特无美颜、无滤镜”（用户 12-11 13:24）")
+    _lines = [l for l in prompt.split("\n") if l.strip()]
+    if TABLE and not (len(_lines) > 1 and _lines[1].strip() == "画质：用相机拍摄的真实视频，4K高清画质，细节丰富；模特无美颜、无滤镜，脸部皮肤和衣服面料的纹理真实清晰。"):
+        errs.append("名字下面第一行必须是画质句「画质：用相机拍摄的真实视频，4K高清画质…」（用户 12-16：画质放最上面）")
+    _scene = "".join(l for l in prompt.split("\n") if l.startswith("场景"))
+    if TABLE:
+        _deco = len(re.findall(r"彩灯|串灯|彩旗|小旗|彩带|彩球|满墙|刷成|霓虹|灯带", _scene))
+        if _deco > 2 or re.search(r"满墙|每一级|刷成[^，。；]*颜色|冰雕[^，。；]*灯", _scene):
+            errs.append("场景装饰太多、像布景（用户 12-16：场景要真实）：装饰最多一两样、是那个地方本来就有的")
+        if "颜色饱满" in _scene:
+            errs.append("场景写了“颜色饱满”：改用「像路人用相机随手拍到的真实画面，自然光，颜色真实，不发灰。」（12-16）")
+        if "像路人用相机随手拍到的真实画面" not in _scene:
+            errs.append("场景没写「像路人用相机随手拍到的真实画面，自然光，颜色真实，不发灰。」（12-16）")
     if TABLE:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
             if re.search(r"，固定，", _l):

@@ -369,13 +369,8 @@ def check(prompt):
         errs.append("名字下面第一行必须是画质句「画质：用相机拍摄的真实视频，4K高清画质…」（用户 12-16：画质放最上面）")
     _scene = "".join(l for l in prompt.split("\n") if l.startswith("场景"))
     if TABLE:
-        _deco = len(re.findall(r"彩灯|串灯|彩旗|小旗|彩带|彩球|满墙|刷成|霓虹|灯带", _scene))
-        if _deco > 2 or re.search(r"满墙|每一级|刷成[^，。；]*颜色|冰雕[^，。；]*灯", _scene):
-            errs.append("场景装饰太多、像布景（用户 12-16：场景要真实）：装饰最多一两样、是那个地方本来就有的")
-        if "颜色饱满" in _scene:
-            errs.append("场景写了“颜色饱满”：改用「像路人用相机随手拍到的真实画面，自然光，颜色真实，不发灰。」（12-16）")
         if "像路人用相机随手拍到的真实画面" not in _scene:
-            errs.append("场景没写「像路人用相机随手拍到的真实画面，自然光，颜色真实，不发灰。」（12-16）")
+            errs.append("场景没写「像路人用相机随手拍到的真实画面，光线充足明亮，颜色真实，不发灰。」（12-16）")
     if TABLE:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
             if re.search(r"，固定，", _l):

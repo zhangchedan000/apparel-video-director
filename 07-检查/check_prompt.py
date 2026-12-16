@@ -366,9 +366,9 @@ def check(prompt):
             errs.append(f"没有台词的行有 {_none} 行：全片最多一行，不然中间会空（用户 12-11 23:33：尽量不要停顿）")
     _lines = [l for l in prompt.split("\n") if l.strip()]
     _con = "".join(l for l in prompt.split("\n") if l.startswith("约束"))
+    if TABLE and re.search(r"只长在外套上|卫衣全程是", _con):
+        errs.append("约束里写了反向强调（“只长在外套上”“卫衣全程是…”）：越强调越容易串，卫衣可能变米白（用户 12-16 13:07）；把穿着那行的衣服层次写清楚就行")
     if TABLE and "红色拉链暗袋" in prompt and "短绒毛" in prompt:
-        if "都只长在外套上" not in _con or not re.search(r"卫衣全程是[^；]*素面圆领卫衣", _con):
-            errs.append("CLAW 约束没锁外套里面和卫衣：内里会长到卫衣上、卫衣变半拉链（408）；约束写「前襟翻开那一面的短绒毛、后背那一面的米色小菱形暗纹布和红白条纹织带都只长在外套上；卫衣全程是X色素面圆领卫衣，领口一圈圆领，胸口平平整整一整片X色」")
         if "米色小菱形暗纹布" not in prompt:
             errs.append("CLAW 产品段没写后背那一面的米色小菱形暗纹布和红白条纹织带：参考图里有，模型会自己乱放（408）")
     if TABLE and not (len(_lines) > 1 and _lines[1].strip() == "画质：用相机拍摄的真实视频，4K高清画质，细节丰富；模特无美颜、无滤镜，脸部皮肤和衣服面料的纹理真实清晰。"):

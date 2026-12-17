@@ -381,6 +381,9 @@ def check(prompt):
         errs.append("名字下面第一行必须是画质句「画质：用相机拍摄的真实视频，4K高清画质…」（用户 12-16：画质放最上面）")
     _scene = "".join(l for l in prompt.split("\n") if l.startswith("场景"))
     if TABLE:
+        _ai = re.findall(r"湛蓝|反光|亮得发光|干干净净|扫得干净|照在模特正面", _scene)
+        if _ai:
+            errs.append("场景写了“"+"、".join(sorted(set(_ai)))+"”：太完美、AI感重（用户 12-17）；写普通白天随手拍的样子，光从侧面照，加一两样生活痕迹")
         if "明亮" not in _scene:
             errs.append("场景没写出明亮感（用户 12-16：场景核心是明亮，不暗、不发灰）")
     if TABLE:

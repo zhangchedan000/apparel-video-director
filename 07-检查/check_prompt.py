@@ -367,8 +367,8 @@ def check(prompt):
     _lines = [l for l in prompt.split("\n") if l.strip()]
     _ref = next((l for l in prompt.split("\n") if l.startswith("参考图")), "")
     if TABLE and _ref:
-        if not _ref.rstrip("。 ").endswith("严格按照参考图细节生成"):
-            errs.append("参考图那一行最后要跟“严格按照参考图细节生成”（用户 12-18 13:34：参考图只写名字，细节交给图）")
+        if not _ref.rstrip("。 ").endswith("严格按照参考图上衣服的细节生成"):
+            errs.append("参考图那一行最后要跟“严格按照参考图上衣服的细节生成”（用户 12-18 13:34：参考图只写名字，细节交给图）")
         for _seg in _ref.split("：",1)[-1].split("；"):
             _seg=_seg.split("，严格按照")[0].strip("。 ")
             if _seg.startswith("@=") and not _seg.startswith("@=模特"):

@@ -21,7 +21,7 @@ def build(title, ref, scene, w, c, k, v, rows, op, hood):
 O="拉链敞开"; M="中景，头顶到大腿"
 
 
-REF="参考图：@=模特；@=军绿色马甲正面；@=马甲内里，严格按照参考图细节生成"
+REF="参考图：@=模特；@=军绿色马甲正面；@=马甲内里，严格按照参考图上衣服的细节生成"
 OPENV=OPENST.replace("外套","马甲")
 UNZIPV=UNZIP; UPV=lambda to: UP(to)
 COUNT="模特用镜头左边那只手的食指依次点一下胸口两个小拉链口袋，再点一下下摆两侧的两个斜拉链口袋，口袋拉链都拉着"; unverified("数口袋")

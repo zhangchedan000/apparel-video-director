@@ -374,6 +374,11 @@ def check(prompt):
     _con = "".join(l for l in prompt.split("\n") if l.startswith("约束"))
     if TABLE and re.search(r"只长在外套上|卫衣全程是", _con):
         errs.append("约束里写了反向强调（“只长在外套上”“卫衣全程是…”）：越强调越容易串，卫衣可能变米白（用户 12-16 13:07）；把穿着那行的衣服层次写清楚就行")
+    _mj = re.search(r"产品：(\S+?色)多口袋加绒马甲", prompt)
+    if TABLE and _mj:
+        _bad = [c for c in set(re.findall(r"([\u4e00-\u9fa5]{1,3}色)摇粒绒", prompt)) if not (c.endswith(_mj.group(1)) or _mj.group(1).endswith(c))]
+        if _bad:
+            errs.append(f"内里颜色写成了{'、'.join(_bad)}，和外面的{_mj.group(1)}不一样：外面什么颜色内里就是什么颜色，别的颜色款的内里图只用来看样子（用户 12-18 13:31）")
     if TABLE and "红色拉链暗袋" in prompt and "短绒毛" in prompt:
         if "米色小菱形暗纹布" not in prompt:
             errs.append("CLAW 产品段没写后背那一面的米色小菱形暗纹布和红白条纹织带：参考图里有，模型会自己乱放（408）")

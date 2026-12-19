@@ -343,7 +343,8 @@ def check(prompt):
         pass
     # 4.5b 视觉中心位置：中轴线靠上，不是正中央（12-09 晚用户更正）
     _has_global = "构图：全片所有镜头的视觉中心" in prompt or "放在画面从上往下五分之二的高度" in prompt
-    if TABLE and "像真人拿着相机手持拍的" not in prompt:
+    BURST = "全片分段硬切" in prompt  # 12-19 用户定爆款结构：第一秒展示产品→多色→功能→细节→多色CTA，分段硬切
+    if TABLE and not BURST and "像真人拿着相机手持拍的" not in prompt:
         errs.append("场景段没写运镜句（全片一个连续镜头，像真人拿着相机手持拍的，轻微自然晃动）：运镜生硬（用户 12-11）")
     if TABLE and "没有慢动作" not in prompt:
         errs.append("约束没写快节奏句（模特动作流畅利落，没有慢动作……口播一口气说下去，中间不停顿）（用户 12-11 19:35）")
@@ -736,7 +737,7 @@ def check(prompt):
                     warns.append(f"这个镜头 {_sec:g} 秒，台词 {_w} 词，说不完会把镜头拖长：" + _l[:12])
                 if re.match(r"(镜头[一二三四五六七八九十]+：|[\d.]+-[\d.]+秒：镜头.，)(中景|全身)", _l) and "张嘴说" not in _l:
                     errs.append("中景 / 全身镜头的台词没写开口句：脸小，模型当成画外音（用户 12-10 20:22）；写“模特脸朝镜头，张嘴说：{…}”：" + _l[:12])
-                if re.search(r"近景|特写", _l) and not re.search(r"中近景|头顶|脸", _l):
+                if "全片分段硬切" not in prompt and re.search(r"近景|特写", _l) and not re.search(r"中近景|头顶|脸", _l):
                     errs.append("没有脸的镜头里放了台词，会变旁白（12-10 框架：没有脸的镜头不写台词）：" + _l[:12])
             _ns = 0
         if _ns > _maxs:

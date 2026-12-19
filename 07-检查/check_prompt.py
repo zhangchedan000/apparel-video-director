@@ -373,7 +373,7 @@ def check(prompt):
         for _seg in _ref.split("：",1)[-1].split("；"):
             _seg=_seg.split("，严格按照")[0].strip("。 ")
             if _seg.startswith("@=") and not _seg.startswith("@=模特"):
-                if not re.search(r"正面|内里|内衬|背面|侧面|翻开|裤脚|里面", _seg):
+                if not re.search(r"正面|内里|内衬|背面|侧面|翻开|裤脚|里面|面料", _seg):
                     errs.append("参考图名字没写是哪一面：「"+_seg[:16]+"」要写正面 / 内里 / 背面这类（用户 12-16 14:47 识别商品，12-18 简化）")
                 if "，" in _seg or len(_seg) > 16:
                     errs.append("参考图写得太长：「"+_seg[:16]+"…」只写名字（颜色+商品+哪一面），不描述细节、不写这张图里不是商品的东西（用户 12-18 13:34/13:35）")

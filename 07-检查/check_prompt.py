@@ -367,6 +367,11 @@ def check(prompt):
             errs.append(f"没有台词的行有 {_none} 行：全片最多一行，不然中间会空（用户 12-11 23:33：尽量不要停顿）")
     _lines = [l for l in prompt.split("\n") if l.strip()]
     _ref = next((l for l in prompt.split("\n") if l.startswith("参考图")), "")
+    _scn = "".join(l for l in prompt.split("\n") if l.startswith("场景"))
+    if TABLE and _scn and "拍摄的人身后" not in _scn:
+        errs.append("场景没写光的方向“光从拍摄的人身后斜着照过来，照亮模特和衣服，画面里看不到太阳，没有光晕”：光对着镜头会逆光、有光晕，产品和模特看不清（用户 12-21 12:43）")
+    if TABLE and re.search(r"(太阳|阳光|光)从镜头[左右]边", _scn):
+        errs.append("场景写了“光从镜头左/右边照过来”：容易变成对着镜头的逆光（458 成片），改成“从拍摄的人身后斜着照过来”（用户 12-21 12:43）")
     if TABLE and _ref:
         if not _ref.rstrip("。 ").endswith("严格按照参考图上衣服的细节生成"):
             errs.append("参考图那一行最后要跟“严格按照参考图上衣服的细节生成”（用户 12-18 13:34：参考图只写名字，细节交给图）")

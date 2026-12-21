@@ -370,6 +370,8 @@ def check(prompt):
     _scn = "".join(l for l in prompt.split("\n") if l.startswith("场景"))
     if TABLE and _scn and "拍摄的人身后" not in _scn:
         errs.append("场景没写光的方向“光从拍摄的人身后斜着照过来，照亮模特和衣服，画面里看不到太阳，没有光晕”：光对着镜头会逆光、有光晕，产品和模特看不清（用户 12-21 12:43）")
+    if TABLE and _scn and "镜头都不对着太阳、灯和窗户" not in prompt:
+        errs.append("没写“不管镜头怎么动、从哪个角度拍，镜头都不对着太阳、灯和窗户，光一直照在模特和衣服上，画面里没有光晕”：镜头一转就对着光，有光晕、产品和模特不明显（用户 12-21 12:45）")
     if TABLE and re.search(r"(太阳|阳光|光)从镜头[左右]边", _scn):
         errs.append("场景写了“光从镜头左/右边照过来”：容易变成对着镜头的逆光（458 成片），改成“从拍摄的人身后斜着照过来”（用户 12-21 12:43）")
     if TABLE and _ref:

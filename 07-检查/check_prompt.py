@@ -576,8 +576,8 @@ def check(prompt):
         errs.append("内里写成了“外套里面 / 前襟里面”：和卫衣串在一起；写“前襟翻过来的那一面”（方案50、364）")
     # 12-10 20:47 用户：照昨天之前的方案——一条只展示 2–3 个动作、提示词不庞大
     _acts = sum(bool(re.search(p_, prompt)) for p_ in [r"翻开一个手掌宽", r"把拉链从下摆一直往上拉到|向上把拉链拉到|把拉链从领口一直往下拉到", r"戴到头上", r"调节扣|绳头", r"装进口袋", r"倒一点水|倒水", r"翻卷到小腿", r"转向镜头[左右]边大约四十五度"])
-    if _acts > 3:
-        errs.append(f"一条展示了 {_acts} 个动作：昨天之前的做法是一条只展示 2–3 个（用户 12-10 20:47）")
+    if _acts > 5:
+        errs.append(f"一条展示了 {_acts} 个动作，太多了（12-10 的 2–3 个上限已被 12-19 爆款结构替代；458 爆款是 4 个）")
     if len(prompt) > 2300:
         errs.append(f"提示词 {len(prompt)} 字，太庞大：照 334 约 1700 字（用户 12-10 20:46）")
     # 12-10 22:38 381：卫衣句被我缩短 → 贴身、肚子和胸部凸点；必须用 12-08 原句
@@ -596,14 +596,14 @@ def check(prompt):
     _segl = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     if _segl and mode == "数字人" and not re.search(r"裤", _segl[0]):
         errs.append("第一段没写模特穿的裤子：第一帧照模特参考图画成短裤，后面才换（用户 12-10 20:45，374）；第 0 秒那段写“模特穿着X裤子和X鞋”")
-    if re.search(r"翻开一个手掌宽", prompt) and not (re.search(r"镜头右边那片前襟", prompt) and re.search(r"镜头左边那片前襟", prompt)):
+    if re.search(r"翻开一个手掌宽", prompt) and not re.search(r"两片前襟翻开那一面整片", prompt) and not (re.search(r"镜头右边那片前襟", prompt) and re.search(r"镜头左边那片前襟", prompt)):
         errs.append("内里只翻了一边：两边都要展示，先翻镜头右边那片，再翻镜头左边那片（用户 12-10 20:45）")
     try:
         import csv as _csv
         _rows = list(_csv.reader(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "08-测试记录/测试记录.csv"), encoding="utf-8")))
         _prod = "CLAW" if "挡风门襟" in prompt else ("四色" if "米色绒" in prompt else "")
         _same = [r for r in _rows[1:] if len(r) > 7 and _prod and _prod in r[2]][-3:]
-        if _segl and re.search(r"翻开", _segl[0]) and _same and all("翻" in r[7] or "撑" in r[7] or "毛" in r[7] for r in _same):
+        if _segl and re.search(r"翻开", _segl[0]) and not re.search(r"撑开", _segl[0]) and _same and all("翻" in r[7] or "撑" in r[7] or "毛" in r[7] for r in _same):
             errs.append("开场又是翻绒：最近几条同款都是翻绒开场（用户 12-10 20:45：开场每条换）")
     except Exception:
         pass

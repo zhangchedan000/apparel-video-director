@@ -384,6 +384,10 @@ def check(prompt):
             errs.append(f"模特穿搭写了 {len(_core)} 字，太啰嗦：只写层次和颜色，一句话写完（用户 12-21 18:45）")
     if TABLE and _ref and "绒面" in _ref:
         errs.append("参考图名字写了“绒面”：模型不知道这块绒属于哪件衣服，会贴到卫衣上（479）；写成“@=X色外套内里 / @=X色裤子内里”（用户 12-21 18:45）")
+    if TABLE and "1.3倍语速" not in prompt:
+        errs.append("声音段没写“约1.3倍语速”（用户 12-22 14:38）")
+    if TABLE and "1.1到1.2倍" not in prompt:
+        errs.append("约束段没写“整体动作节奏是正常速度的1.1到1.2倍”（用户 12-22 14:38）")
     if TABLE and _ref:
         if not _ref.rstrip("。 ").endswith("严格按照参考图上衣服的细节生成"):
             errs.append("参考图那一行最后要跟“严格按照参考图上衣服的细节生成”（用户 12-18 13:34：参考图只写名字，细节交给图）")

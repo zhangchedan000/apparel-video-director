@@ -613,7 +613,7 @@ def check(prompt):
     _segl = [l for l in prompt.split("\n") if SEG_RE.match(l)]
     if _segl and mode == "数字人" and not re.search(r"裤", _segl[0]):
         errs.append("第一段没写模特穿的裤子：第一帧照模特参考图画成短裤，后面才换（用户 12-10 20:45，374）；第 0 秒那段写“模特穿着X裤子和X鞋”")
-    if re.search(r"翻开一个手掌宽", prompt) and not re.search(r"两片前襟翻开那一面整片", prompt) and not (re.search(r"镜头右边那片前襟", prompt) and re.search(r"镜头左边那片前襟", prompt)):
+    if re.search(r"翻开一个手掌宽", prompt) and not re.search(r"两片前襟翻开那一面整片|内里那一面朝着镜头，整片", prompt) and not (re.search(r"镜头右边那片前襟", prompt) and re.search(r"镜头左边那片前襟", prompt)):
         errs.append("内里只翻了一边：两边都要展示，先翻镜头右边那片，再翻镜头左边那片（用户 12-10 20:45）")
     try:
         import csv as _csv

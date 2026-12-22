@@ -25,21 +25,21 @@ def build(no,place,color,scene,pants,shoe,v,order,vos,cta,tee="",state="两条�
     rows.append(f"| 6 | {T[5]} | 全身 | {CAMS[5]} | {TALK}，说完笑着点一下头的那一刻，视频结束。视觉中心是模特身上的卫衣 | 下单 | "+"{"+cta+"} |")
     return "\n".join([f"方案{no}-{place}-{color}双斜拉链抓绒卫衣-15秒",TOP,
      f"参考图：@=模特；@={color}卫衣正面，严格按照参考图上衣服的细节生成","场景："+scene+LIGHT+VC+CAM,
-     f"模特：就是模特参考图里的这个男人，长相不变。模特上身穿{color}款抓绒卫衣{tee}，下身穿{pants}，脚上穿{shoe}。",
+     f"模特：就是模特参考图里的这个男人，长相不变。模特上身穿{color}款抓绒卫衣{tee}，下身穿{pants}，裤腿盖到脚踝，脚上穿{shoe}。",
      f"产品：{color}抓绒卫衣，套头穿：立领，领口左右各一条黑色斜拉链，从领口上沿斜着往下到胸口上方，左右对称，两个拉链头都停在最上面；两条拉链中间是一整片平整的抓绒，胸口一条弧形缝线把两条拉链的底端连起来；镜头右边袖子上臂有一块黑色拼接，上面一条竖着的拉链口袋；袖口和下摆是同色收口，长度到胯部。",
      "道具：无。",f"声音：{v[0]}的美国男人，{v[1]}，音量适中，全片音量不变；{MIC}；美式英语口播，语速偏快，约1.3倍语速；全片只有模特一个人在说话；无背景音乐。",
      "分镜脚本：","| 序号 | 时间 | 景别 | 机位/运镜 | 画面动作 | 展示的卖点 | 口播原文 |"]+rows+[
      "约束：整体动作节奏是正常速度的1.1到1.2倍，"+FAST+f"{state}全片只有模特一个人，长相不变；全片只有模特一个人在说话，所有台词都是模特说的；抓绒卫衣从头到尾是{color}款，和参考图一样不变形。"])
 A=build(500,"户外射箭场","灰色","冬天晴朗的白天，户外射箭场，后面草捆上立着一排红、黄、蓝色圆环的箭靶，旁边木架上挂着两把弓，地上有残雪和脚印；",
- "卡其色工装裤","棕色工装靴",("三十五岁左右","声音爽快有劲"),[ZIPS,SLEEVE,FLEECE,ARMS,CUFF],
+ "卡其色工装长裤","棕色工装靴",("三十五岁左右","声音爽快有劲"),[ZIPS,SLEEVE,FLEECE,ARMS,CUFF],
  ["One zipper, two zippers. You don't see that on a sweatshirt","plus you get a zip pocket right on the sleeve","it's all thick, soft fleece, front to back","you can move in it and nothing pulls","and snug cuffs keep the cold out"],
  "Throw it on by itself or under a coat, get yours below.")
 B=build(501,"露营地","军绿色","冬天晴朗的白天，松树林边的露营地，一顶橙色帐篷，旁边一把红色折叠椅和一个蓝色保温箱，地上有残雪和脚印；",
- "黑色工装裤","棕色徒步靴",("四十岁左右","声音沉稳爽朗"),[SLEEVE,ZIPS,FLEECE,ARMS,CUFF],
+ "黑色工装长裤","棕色徒步靴",("四十岁左右","声音沉稳爽朗"),[SLEEVE,ZIPS,FLEECE,ARMS,CUFF],
  ["This sweatshirt has a zip pocket right here on the sleeve","and two angled zippers on the collar that open up when you're warm","thick, soft fleece from top to bottom","reach, lift, whatever, it moves with you","the cuffs stay snug so no cold gets in"],
  "Pack it for your next camping trip, it's in my shop.")
 C=build(502,"室内攀岩馆","黑色","冬天的白天，一家室内攀岩馆，后面的墙上装满红、黄、蓝、绿色的岩点，地上铺着蓝色软垫，软垫上有几个鞋印；",
- "卡其色工装裤","白色运动鞋",("二十八岁左右","声音轻快"),[OPEN1,CLOSE1,SLEEVE,FLEECE,CUFF],
+ "卡其色工装长裤","白色运动鞋",("二十八岁左右","声音轻快"),[OPEN1,CLOSE1,SLEEVE,FLEECE,CUFF],
  ["Getting hot? Just unzip one side and let the air in","cold again? Zip it back up, there's one on each side","you also get a zip pocket on the sleeve","it's thick, soft fleece that feels great on","and the cuffs hug your wrists"],
  "All black goes with anything, so add one to your cart.",
  tee="，里面是一件白色圆领T恤",state="镜头左边那条斜拉链第1段往下拉开一半，第2段拉回最上面，之后一直拉好；镜头右边那条斜拉链全程拉好；")

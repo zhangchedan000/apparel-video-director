@@ -379,6 +379,10 @@ def check(prompt):
         _bad = re.findall(r"加厚|厚实|平平整整|布面平整|顶端平平地收住|只有一个拉链头|停在下摆底端", _ml)
         if _bad:
             errs.append("模特穿搭里写了“"+"、".join(sorted(set(_bad)))+"”：穿搭只写层次和颜色，一句话写完；这些词会让模型分不清哪件是绒、哪件是卫衣（479 卫衣变成外套内里，用户 12-21 18:45：提示词不能冲突、不能让模型搞不清关系）；状态写在分镜和约束里")
+        _lo = re.search(r"下身[^；。]*", _ml)
+        _prod = "".join(l for l in prompt.split("\n") if l.startswith("产品："))
+        if _lo and "裤" not in _prod and not ("长裤" in _lo.group(0) and "脚踝" in _lo.group(0)):
+            errs.append("下身没写清是长裤：要写“X色XX长裤，裤腿盖到脚踝”；模特参考图穿的是短裤，不写就会做成短裤（499，用户 12-23 00:07）")
         _core = _ml.replace("模特：就是模特参考图里的这个男人，长相不变。","")
         if len(_core) > 130:
             errs.append(f"模特穿搭写了 {len(_core)} 字，太啰嗦：只写层次和颜色，一句话写完（用户 12-21 18:45）")

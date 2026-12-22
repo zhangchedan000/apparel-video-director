@@ -790,8 +790,36 @@ def cross_check(prompts):
                 errs.append(f"{a} 和 {b} 下装和鞋一模一样（{wa[:16]}）：穿搭也要换（用户 12-11 19:46）")
     return errs
 
+def outfit_check(prompts):
+    """同一批：卫衣颜色 / 裤子 / 鞋整套相同就报错（用户 12-23 00:09）"""
+    seen, out = {}, []
+    for p in prompts:
+        ml = next((l for l in p.split("\n") if l.startswith("模特：")), "")
+        top = re.search(r"上身穿(?:一件)?(?:宽松的)?([^，；。]*)", ml)
+        low = re.search(r"下身[^。；]*", ml)
+        if not (top and low):
+            continue
+        name = p.strip().splitlines()[0]
+        for kind, v in (("上衣", top.group(1)), ("裤子和鞋", low.group(0))):
+            if (kind, v) in seen:
+                out.append(f"{kind}一样（{v[:24]}）：{seen[(kind, v)][:14]} 和 {name[:14]}，每条都要换一套（用户 12-23 00:09）")
+            else:
+                seen[(kind, v)] = name
+    return out
+
+
 def main(paths):
     bad = 0
+    _batch = []
+    for _p in paths:
+        with open(_p, encoding="utf-8") as f:
+            _batch += split_prompts(f.read())
+    _of = outfit_check(_batch) if len(_batch) > 1 else []
+    if _of:
+        print("\n== 同一批穿搭重复 ❌")
+        for e in _of:
+            print("  ❌", e)
+        bad += 1
     for path in paths:
         with open(path, encoding="utf-8") as f:
             _all = split_prompts(f.read())

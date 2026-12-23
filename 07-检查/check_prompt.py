@@ -485,6 +485,9 @@ def check(prompt):
         # 拉链顺序：拉上以后不能再翻前襟
         zipped_at = None
         for i, (a, b, t) in enumerate(segs):
+            if re.search(r"往下拉到下摆底端，拉链在下摆处分开", t):
+                zipped_at = None  # 12-23：中间明确拉开到底，再翻前襟不冲突（508）
+                continue
             if ZIPUP_RE.search(t) and zipped_at is None:
                 zipped_at = i
             if FLIP_RE.search(t) and zipped_at is not None and i > zipped_at:

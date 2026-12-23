@@ -36,7 +36,7 @@ A="\n".join(["方案503-小镇消防站门口-黑色灯芯绒羊羔绒领夹克-
  row(2,"2.5-5秒","中景","手持，往前走近",f"夹克拉链敞开。{R}；{FACE}","加绒内里","that's thick white fleece on the inside, top to bottom"),
  row(3,"5-7.5秒","中景","手持，轻轻晃",f"夹克拉链敞开。{L}；{FACE}","两边都有绒","it's on both sides, so your whole chest stays warm"),
  row(4,"7.5-10秒","近景，领口到胸口","手持，往前走近","夹克拉链敞开。奶白色羊羔绒翻领平整地翻在两边，下面黑色灯芯绒的竖条纹清楚。视觉中心是羊羔绒翻领","毛领和灯芯绒质感",None),
- row(5,"10-12.5秒","全身","手持，往后退两步",f"夹克拉链敞开。{SIDE}；{TALK}。视觉中心是模特身上的夹克","版型","sherpa collar, chest pockets, and it sits right at the hip"),
+ row(5,"10-12.5秒","全身","手持，往后退两步",f"夹克拉链敞开。{SIDE}；{TALK}。视觉中心是模特身上的夹克","版型","soft sherpa collar, chest pockets, and it sits right at the hip"),
  row(6,"12.5-15秒","全身","手持，轻轻晃",f"夹克拉链敞开。{TALK}{END1}","下单","Get the black one before the next cold front, link's below."),
  PACE+FAST+OPENC+one("黑色")])
 

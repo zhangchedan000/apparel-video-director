@@ -51,6 +51,6 @@ C=build("方案499-工地皮卡旁-对干活的人说-军绿色多口袋加绒�
  row(4,M,"手持，往后退一步",f"{UP}；{FACE}。视觉中心是立起来的立领","立领","zip it up, the collar covers your neck and your arms stay free"),
  row(5,"近景，领口","手持，往前走近",f"{UPD}。{COL}","立领加绒",None),
  row(6,"全身","手持，往后退两步",f"{UPD}。{TALK}，{END}","下单","Made for the job site and the drive back home, get yours below."),
-],"藏蓝色","卡其色工装长裤","黑色工装靴")
+],"藏蓝色","深灰色工装长裤","黑色工装靴")
 os.makedirs("/tmp/out",exist_ok=True)
 for n,x in ((497,A),(498,B),(499,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))

@@ -45,7 +45,7 @@ B=build("方案507-乡村五金店门口-拉开胸袋开头-军绿色多口袋�
  row(4,"中景","手持，轻轻晃",f"{O}。{L}；{FACE}","两边都有绒、内袋","other side too, with an inner zip pocket for your wallet"),
  row(5,M,"手持，轻轻晃",f"{UP}；{FACE}。视觉中心是立起来的立领","立领","zip it up, warm neck, and your arms move free"),
  row(6,"全身","手持，往后退两步",f"{UPD}。{TALK}，{END}","下单","If you carry a lot every day, get this vest below."),
-],"酒红色","卡其色工装长裤","棕色工装靴",extra="马甲口袋里面是黑色口袋布；")
+],"酒红色","深灰色工装长裤","棕色工装靴",extra="马甲口袋里面是黑色口袋布；")
 C=build("方案508-后院柴火堆旁-拉到下巴开头-军绿色多口袋加绒马甲-15秒","冬天晴朗的白天，自家后院，一座黄色木屋，墙边整齐码着一堆劈好的木柴，旁边停着一辆红色手推车，地上有木屑和残雪；","四十五岁左右的美国男人，声音温和厚实",[
  row(1,"中近景，头顶到腰","手持，轻轻晃",f"模特穿着长裤和靴子，马甲拉链一开始是敞开的。{UP}，立领立起来；{FACE}。视觉中心是立起来的立领","立领挡风","Wind picks up, zip this vest to the chin, done"),
  row(2,M,"手持，往后退一步",f"{UPD}。{DOWN}；{FACE}。视觉中心是露出来的摇粒绒","拉开露绒","now open it up, the whole inside is fleece"),

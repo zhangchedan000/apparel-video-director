@@ -50,5 +50,5 @@ def single(p):
     return p.replace("镜头：全片分段硬切，","镜头：全片分段硬切，都在同一个地方拍，")
 os.makedirs("/tmp/out",exist_ok=True)
 for n,x in ((536,A),(537,B),(538,C)):
-    x=x.replace(TALK,FACE) if n==538 else x; x=lock_wear(x); x=single(x) if n==538 else x
+    x=x.replace(TALK,"模特眼睛看着镜头；"+FACE) if n==538 else x; x=lock_wear(x); x=single(x) if n==538 else x
     open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))

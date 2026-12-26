@@ -76,6 +76,13 @@ def lock_wear(prompt):
     pants = re.search(r"外面穿(.+?裤)，裤腿" if is_pants else r"下身穿(.+?裤)，裤腿", ml).group(1)
     suit = f"{top}圆领卫衣、{pants}、{shoe}"
     prompt = prompt.replace("全片只有模特一个人，长相不变；", f"全片只有模特一个人，长相不变；每个镜头里模特穿的都是同一套：{suit}，从第一个镜头到最后一个镜头颜色和款式不变；", 1)
+    # 12-26 15:39 用户：分镜不能冲突。后面会变的状态，模特行只写“一开始”
+    new = ml
+    if re.search(r"往上拉到(胸口|下巴|领口)|往下拉到下摆底端", prompt):
+        new = re.sub(r"，拉链(敞开|拉在领口|拉在胸口)", r"，拉链一开始\1", new)
+    if "戴到头上" in prompt: new = new.replace("，帽子搭在背后", "，帽子一开始搭在背后")
+    if "裤脚已经翻开到小腿中间" in prompt: new = re.sub(r"，束脚口收在(靴口|鞋口)上面", "", new)
+    prompt = prompt.replace(ml, new, 1)
     if "全片分段硬切" not in prompt: return prompt
     out = []
     for l in prompt.split("\n"):

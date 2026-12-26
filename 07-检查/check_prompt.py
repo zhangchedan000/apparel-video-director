@@ -820,6 +820,43 @@ def outfit_check(prompts):
     return out
 
 
+
+def continuity_check(raw):
+    """12-26 15:39 用户：后续分镜之间不能冲突。逐段接状态：拉链、帽子、穿搭颜色、手里举的颜色、裤脚。"""
+    errs = []
+    ml = next((l for l in raw.split("\n") if l.startswith("模特：")), "")
+    rows = [l for l in raw.split("\n") if re.match(r"\| \d+ \|", l)]
+    if not ml or not rows or "宽松的" not in ml: return errs
+    con = next((l for l in raw.split("\n") if l.startswith("约束：")), "")
+    top = re.search(r"宽松的(.+?)长袖圆领卫衣", ml); top = top.group(1) if top else ""
+    def zst(t):
+        m = re.search(r"(?<!口袋)(?<!暗袋的)拉链(?:一开始是|一开始)?(敞开|拉在(?:领口|胸口|下巴))", t)
+        return m.group(1) if m else None
+    z = zst(ml); hood = "背后" if re.search("帽子(一开始)?搭在背后", ml) else None
+    held = set()
+    for l in rows:
+        c = l.split(" | "); n = c[0].strip("| ")
+        a = next((x for x in c if "模特" in x or "拉链" in x or "视觉中心" in x), "")
+        own = re.sub(r"(这件的)前襟敞开", "", a)
+        s0 = zst(own)
+        up = re.search(r"往上拉到(胸口|下巴|领口)", a); down = "往下拉到下摆底端" in a
+        if s0 and z and s0 != z: errs.append(f"第 {n} 段拉链写“{s0}”，上一段结束时是“{z}”，前后接不上（用户 12-26 15:39）")
+        if up and (s0 or z) not in (None, "敞开"): errs.append(f"第 {n} 段往上拉拉链，但拉链已经“{s0 or z}”")
+        if down and (s0 or z) == "敞开": errs.append(f"第 {n} 段往下拉拉链，但拉链已经敞开")
+        if re.search(r"前襟翻开着|翻开一个手掌宽|撑开一个手掌宽", a) and (s0 or z) not in (None, "敞开"): errs.append(f"第 {n} 段翻前襟，但拉链是“{s0 or z}”")
+        z = "拉在" + up.group(1) if up else "敞开" if down else (s0 or z)
+        if "戴到头上" in a: hood = "戴着"
+        elif "帽子搭在背后" in a and hood == "戴着": errs.append(f"第 {n} 段帽子又回到背后，前面已经戴上了")
+        elif "帽子戴着" in a and hood == "背后": errs.append(f"第 {n} 段帽子戴着，前面没有戴帽子的动作")
+        for w in re.findall(r"模特穿着(.+?色)卫衣", a):
+            if top and w != top: errs.append(f"第 {n} 段卫衣写{w}，模特行是{top}")
+        held |= set(re.findall(r"举着衣架上的(.+?色)款", a))
+    if len(held) > 1: errs.append("手里举的颜色前后不一样：" + "、".join(sorted(held)))
+    if "全程完全敞开" in con and any("往上拉到" in l for l in rows): errs.append("约束写拉链全程敞开，分镜里又拉上了")
+    if "帽子一直搭在背后" in con and any("戴到头上" in l for l in rows): errs.append("约束写帽子一直搭在背后，分镜里又戴上了")
+    return errs
+
+
 def main(paths):
     bad = 0
     _batch = []
@@ -843,6 +880,7 @@ def main(paths):
                 bad += 1
             for p in _all:
                 mode, errs, warns = check(p)
+                errs += continuity_check(p)
                 title = p.strip().splitlines()[0]
                 status = "✅ 通过" if not errs else f"❌ {len(errs)} 个错误"
                 print(f"\n== {title}（{mode}）{status}")

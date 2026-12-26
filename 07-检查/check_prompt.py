@@ -620,7 +620,7 @@ def check(prompt):
     if SLIM:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
             _body_l = re.sub(r"\{[^{}]*\}", "", _l)
-            _body_l = re.sub(r"模特穿着[^，。]*?卫衣[^，。]*[，。]", "", _body_l)  # 锁穿搭的话不算动作
+            _body_l = re.sub(r"模特穿着[^，。]*?(卫衣|长裤)[^，。]*[，。]", "", _body_l)  # 锁穿搭的话不算动作
             if len(_body_l) > 150:
                 errs.append(f"这一段 {len(_body_l)} 字，太长：一段就是一句动作（334 每段 28–102 字）：" + _l[:12])
         if "长毛又密又厚，顺着往下倒伏" in prompt:

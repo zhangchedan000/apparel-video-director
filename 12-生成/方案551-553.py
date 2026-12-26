@@ -44,7 +44,7 @@ B=build("方案552-湖边皮划艇栈道-拉领口露绒开头-黑色羊羔绒�
  row(2,M,"手持，往后退一步",f"{HEM('藏蓝色')}；{FACE}。视觉中心是翻开的{F}","羊羔绒内里","flip it up, thick and soft, front and back"),
  row(3,M,"手持，轻轻晃",f"{DOWNH}；{PINCH}；{FACE}。视觉中心是胸口的面料","纯黑面料","and the outside stays smooth, plain black"),
  row(4,"中近景，头顶到腰","手持，往前走近",f"{CUFF}；{FACE}。视觉中心是罗纹袖口","罗纹袖口","the cuffs sit snug, so no cold wind sneaks in"),
- row(5,"全身","手持，往后退两步",f"{SIDE}；{TALK}。视觉中心是模特身上的卫衣","版型","some days that's all you need, no big coat"),
+ row(5,"全身","手持，往后退两步",f"{SIDE}；{TALK}。视觉中心是模特身上的卫衣","版型","some days that's all you need, no big heavy coat"),
  row(6,"全身","手持，轻轻晃",f"{TALK}，{END}","下单","Hate bulky jackets? Go grab this one right here."),
 ],"藏蓝色","深灰色牛仔长裤","棕色徒步靴")
 W="模特穿着黑色卫衣和浅蓝色牛仔长裤，"

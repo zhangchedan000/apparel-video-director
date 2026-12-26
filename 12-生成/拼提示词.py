@@ -66,3 +66,28 @@ def who(sentence):
     if sentence.startswith("镜头"): return "模特用" + sentence
     if sentence.startswith(("双手", "两只手")): return "模特" + sentence
     return sentence
+
+def lock_wear(prompt):
+    """12-26 15:35 用户：整条视频从头到尾必须是同一套穿搭。约束写明整套；分段硬切时，每个露脸镜头再写一次卫衣（和裤子）颜色。"""
+    ml = next(l for l in prompt.split("\n") if l.startswith("模特："))
+    top = re.search(r"宽松的(.+?)长袖圆领卫衣", ml).group(1)
+    shoe = re.search(r"脚上穿(.+?)。", ml).group(1)
+    is_pants = "下身先穿" in ml
+    pants = re.search(r"外面穿(.+?裤)，裤腿" if is_pants else r"下身穿(.+?裤)，裤腿", ml).group(1)
+    suit = f"{top}圆领卫衣、{pants}、{shoe}"
+    prompt = prompt.replace("全片只有模特一个人，长相不变；", f"全片只有模特一个人，长相不变；每个镜头里模特穿的都是同一套：{suit}，从第一个镜头到最后一个镜头颜色和款式不变；", 1)
+    if "全片分段硬切" not in prompt: return prompt
+    out = []
+    for l in prompt.split("\n"):
+        c = l.split(" | ")
+        if re.match(r"\| \d+ \|", l) and len(c) >= 7 and ("对着镜头说话" in c[4]):
+            low = not is_pants and "到腰" not in c[3]
+            first = re.match(r"模特穿着([^，。；]*?长裤和[^，。；]*?(?:靴子|运动鞋))", c[4])
+            if first:  # 第一段原来就写了裤子和鞋，只补颜色
+                old = first.group(1); new = old if is_pants else old.replace("长裤", pants, 1)
+                c[4] = f"模特穿着{top}卫衣、{new}" + c[4][first.end():]
+            else:
+                c[4] = f"模特穿着{top}卫衣" + (f"和{pants}" if low else "") + "，" + c[4]
+            l = " | ".join(c)
+        out.append(l)
+    return "\n".join(out)

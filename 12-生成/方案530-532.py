@@ -36,4 +36,4 @@ C=build("方案532-海边彩色小木屋-手举灰色露内里开头-黑色连�
  hrow(7,"12-15秒","场景二",M,CTA("灰色"),"多色下单","Black, gray, blue or brown, go grab your favorite below."),
 ],"藏蓝色","浅蓝色牛仔长裤","棕色雪地靴",ZUP,hold="灰色").replace("手里的衣架上，拉链拉着","手里的衣架上，拉链敞开")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((530,A),(531,B),(532,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((530,A),(531,B),(532,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

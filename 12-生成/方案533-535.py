@@ -45,4 +45,4 @@ C=build("方案535-彩色蜂箱果园-撑开前襟开头-深蓝色多口袋加�
  hrow(8,"12.5-15秒","场景二",M,CTA(UPD,"军绿色"),"多色下单","It comes in six colors, go grab yours right here."),
 ],"芥末黄色","浅蓝色牛仔长裤","棕色徒步靴",ZUP)
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((533,A),(534,B),(535,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((533,A),(534,B),(535,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

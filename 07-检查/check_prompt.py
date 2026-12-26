@@ -385,6 +385,12 @@ def check(prompt):
             errs.append("下身没写清是长裤：要写“X色XX长裤，裤腿盖到脚踝”；模特参考图穿的是短裤，不写就会做成短裤（499，用户 12-23 00:07）")
         if _lo and "裤" not in _prod and re.search(r"(卡其|米色|米白|杏色|浅棕|驼色|沙色)[^，；。]{0,8}裤", _lo.group(0)):
             errs.append("搭配的裤子和模特身上的卡其色短裤撞色：模特参考图穿的是卡其色短裤，再写卡其 / 相近颜色的长裤会穿模；换成深蓝牛仔、黑、深灰、浅蓝牛仔（用户 12-25 15:20）")
+        if "宽松的" in _ml and "都是同一套" not in prompt:
+            errs.append("约束没锁住整套穿搭：要写“每个镜头里模特穿的都是同一套：X色圆领卫衣、X裤、X鞋，从第一个镜头到最后一个镜头颜色和款式不变”（用户 12-26 15:35）")
+        if "全片分段硬切" in prompt:
+            _nw = [l.split("：")[0] for l in prompt.split("\n") if SEG_RE.match(l) and "对着镜头说话" in l and "卫衣" not in l]
+            if _nw:
+                errs.append("分段硬切的露脸镜头没写卫衣颜色：第 " + "、".join(_nw) + " 段，切镜头时内搭会变（用户 12-26 15:35）")
         _core = _ml.replace("模特：就是模特参考图里的这个男人，长相不变。","")
         if len(_core) > 130:
             errs.append(f"模特穿搭写了 {len(_core)} 字，太啰嗦：只写层次和颜色，一句话写完（用户 12-21 18:45）")
@@ -606,7 +612,7 @@ def check(prompt):
     _acts = sum(bool(re.search(p_, prompt)) for p_ in [r"翻开一个手掌宽", r"把拉链从下摆一直往上拉到|向上把拉链拉到|把拉链从领口一直往下拉到", r"戴到头上", r"调节扣|绳头", r"装进口袋", r"倒一点水|倒水", r"翻卷到小腿", r"转向镜头[左右]边大约四十五度"])
     if _acts > 5:
         errs.append(f"一条展示了 {_acts} 个动作，太多了（12-10 的 2–3 个上限已被 12-19 爆款结构替代；458 爆款是 4 个）")
-    if len(prompt) > 2300:
+    if len(prompt) > 2400:  # 12-26 锁穿搭多出约 100 字
         errs.append(f"提示词 {len(prompt)} 字，太庞大：照 334 约 1700 字（用户 12-10 20:46）")
     # 12-10 22:38 381：卫衣句被我缩短 → 贴身、肚子和胸部凸点；必须用 12-08 原句
     _wl = next((l for l in prompt.split("\n") if re.match(r"(模特|人物)(穿着)?[：:]", l) and "卫衣" in l), "")
@@ -614,6 +620,7 @@ def check(prompt):
     if SLIM:
         for _l in [l for l in prompt.split("\n") if SEG_RE.match(l)]:
             _body_l = re.sub(r"\{[^{}]*\}", "", _l)
+            _body_l = re.sub(r"模特穿着[^，。]*?卫衣[^，。]*[，。]", "", _body_l)  # 锁穿搭的话不算动作
             if len(_body_l) > 150:
                 errs.append(f"这一段 {len(_body_l)} 字，太长：一段就是一句动作（334 每段 28–102 字）：" + _l[:12])
         if "长毛又密又厚，顺着往下倒伏" in prompt:

@@ -55,4 +55,4 @@ C=build("方案529-集装箱堆场-红色暗袋特写开头-灰色毛里连帽�
  hrow(7,"12-15秒","场景二",M,CTA(UPD,"黑色"),"多色下单","Three colors, one seriously warm jacket, get yours right here."),
 ],"藏蓝色","浅蓝色牛仔长裤","棕色徒步靴",ZUP,"拉链敞开","帽子一直搭在背后",h="黑色")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((527,A),(528,B),(529,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((527,A),(528,B),(529,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

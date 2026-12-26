@@ -65,4 +65,4 @@ C=build("方案511-马场围栏边-一拉到底露绒开头-红棕色长绒马�
  row(6,"全身","手持，轻轻晃",f"{O}。{TALK}，{END}","下单","If heavy coats slow you down, get this vest instead, link's below."),
 ],"黑色","浅蓝色牛仔长裤","棕色牛仔靴",ZDN,start="拉链拉在领口")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((509,A),(510,B),(511,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((509,A),(510,B),(511,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

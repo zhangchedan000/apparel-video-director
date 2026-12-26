@@ -55,4 +55,4 @@ C=build("方案508-后院柴火堆旁-拉到下巴开头-军绿色多口袋加�
  row(6,"全身","手持，往后退两步",f"{O}。{TALK}，{END}","下单","Perfect for yard work all winter, tap below and get yours."),
 ],"藏蓝色","黑色工装长裤","黑色马丁靴",zipc="马甲敞开的时候前面的拉链完全分开，整条前拉链只有一个拉链头，停在下摆底端；")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((506,A),(507,B),(508,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((506,A),(507,B),(508,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

@@ -66,4 +66,4 @@ C="\n".join(["方案505-湖边木屋露台-深棕色灯芯绒羊羔绒领夹克-
  row(6,"12.5-15秒","全身","手持，往后退两步",f"夹克拉链拉在领口。{TALK}{END1}","下单","Coffee on the porch just got better, grab this jacket today."),
  PACE+FAST+ZIP+one("深棕色")])
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((503,A),(504,B),(505,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((503,A),(504,B),(505,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

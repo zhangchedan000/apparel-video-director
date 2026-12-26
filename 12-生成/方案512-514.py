@@ -71,4 +71,4 @@ C=build("方案514-雪地露营车旁-一拉到底露绒开头-黑色连帽加�
  row(6,"全身","手持，轻轻晃",f"{O}。{TALK}，{END}","下单","Cold mornings at camp just got easier, go get this jacket right here."),
 ],"藏蓝色","深灰色工装长裤","棕色徒步靴",ZDN,start="拉链拉在胸口")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((512,A),(513,B),(514,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((512,A),(513,B),(514,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

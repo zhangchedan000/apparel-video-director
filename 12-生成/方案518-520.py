@@ -63,4 +63,4 @@ C=build("方案520-卡丁车场-内袋特写开头-黑色多口袋加绒马甲-1
  hrow(7,"12-15秒","场景二",M,CTA(UPD,"卡其色"),"多色下单","It comes in six colors, so tap below and find yours."),
 ],"酒红色","浅蓝色牛仔长裤","白色运动鞋",ZUP)
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((518,A),(519,B),(520,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((518,A),(519,B),(520,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

@@ -66,4 +66,4 @@ C=build("方案517-自行车店-束脚回弹开头-军绿色加绒运动裤-15�
  hrow(7,"12-15秒","场景二",M,CTA("棕色"),"多色下单","Five colors, one warm pair of pants, go pick yours right here."),
 ],"藏蓝色","白色运动鞋","鞋口",hold="棕色")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((515,A),(516,B),(517,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((515,A),(516,B),(517,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

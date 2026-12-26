@@ -36,4 +36,4 @@ C=build("方案526-冰壶馆-踩凳按绒开头-蓝色加绒运动裤-15秒","�
  row(6,"全身","手持，轻轻晃",f"{TALK}，说完笑着点一下头的那一刻，视频结束。视觉中心是模特腿上的裤子","下单","If you're always out in the cold, grab a pair below."),
 ],"墨绿色","白色运动鞋","鞋口")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((524,A),(525,B),(526,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((524,A),(525,B),(526,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

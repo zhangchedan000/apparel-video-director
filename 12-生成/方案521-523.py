@@ -47,4 +47,4 @@ C=build("方案523-摩托车行-手举砖红露内里开头-灰色多口袋加�
  hrow(7,"12-15秒","场景二",M,CTA(UPD,"砖红色"),"多色下单","Six colors, red, gray, whatever you like, go grab one below."),
 ],"黑色","黑色工装长裤","黑色马丁靴",ZUP).replace("外面穿灰色马甲","外面穿灰色款马甲").replace("手里的衣架上，拉链拉着","手里的衣架上，拉链敞开")
 os.makedirs("/tmp/out",exist_ok=True)
-for n,x in ((521,A),(522,B),(523,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
+for n,x in ((521,A),(522,B),(523,C)): open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(lock_wear(x)+"\n"); print(n,len(x))

@@ -636,7 +636,7 @@ def check(prompt):
         _rows = list(_csv.reader(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "08-测试记录/测试记录.csv"), encoding="utf-8")))
         _prod = "CLAW" if "挡风门襟" in prompt else ("四色" if "米色绒" in prompt else "")
         _same = [r for r in _rows[1:] if len(r) > 7 and _prod and _prod in r[2]][-3:]
-        if _segl and re.search(r"翻开", _segl[0]) and not re.search(r"撑开", _segl[0]) and _same and all("翻" in r[7] or "撑" in r[7] or "毛" in r[7] for r in _same):
+        if _segl and re.search(r"翻开", _segl[0]) and not re.search(r"撑开", _segl[0]) and _same and len(_same) == 3 and all("翻" in r[7] for r in _same):  # 12-27：现在第一秒就是卖点，只拦连着三条同一种翻前襟
             errs.append("开场又是翻绒：最近几条同款都是翻绒开场（用户 12-10 20:45：开场每条换）")
     except Exception:
         pass

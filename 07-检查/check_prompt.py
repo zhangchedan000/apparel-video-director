@@ -150,7 +150,7 @@ def check(prompt):
     wear = next((l for l in lines if l.startswith("模特穿着") or (l.startswith("模特：") and "穿" in l)), "")
     if mode == "数字人" and wear:
         body = wear.split("下身")[0]
-        body = re.sub(r"[浅深]?灰色款", "", body)  # 产品本身是灰色款不算，只查内搭
+        body = re.sub(r"[浅深]?灰色(?:款|双面马甲|马甲|外套)", "", body)  # 产品本身是灰色款不算，只查内搭
         if re.search(r"(浅|深)?灰色", body):
             errs.append("数字人模式：上衣/内搭不能用灰色（原图灰 T 恤会被带进来）")
         if re.search(r"毛衣|针织|燕麦色|米白|浅灰", body):

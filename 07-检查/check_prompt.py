@@ -86,7 +86,7 @@ def check(prompt):
     _body = "\n".join(l for l in prompt.splitlines() if "{" not in l or not l.strip().startswith("{"))
     if "人物" in _body:
         errs.append("写了“人物”：模型不知道指谁，全部写“模特”（用户 12-10 20:22）")
-    if re.search(r"(?<!其)他(?!们)", re.sub(r"\{[^{}]*\}", "", _body)):
+    if re.search(r"(?<![其吉])他(?!们)", re.sub(r"\{[^{}]*\}", "", _body)):
         errs.append("写了“他”：全部写“模特”（用户 12-10 20:22）")
     prompt = prompt.replace("人物", "模特")
     ONE_TAKE = "全片一个连续镜头" in prompt  # 12-10 20:32 融合框架（334 底子）；12-11 手持运镜句也算

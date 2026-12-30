@@ -6,13 +6,13 @@ unverified("坐着拉束脚口（599）、踩木箱按绒（600）、双手拍�
 END="说完笑着点一下头的那一刻，视频结束。视觉中心是模特腿上的裤子"
 PT=f"模特用食指依次点一下两侧胯前的两个拉链口袋，口袋拉链都拉着；{FACE}。视觉中心是拉链口袋"
 PAT=f"模特两只手的手掌同时在两侧胯前的拉链口袋上拍两下，口袋拉链都拉着；{FACE}。视觉中心是拉链口袋"
-A=build("方案599-山脚缆车站-坐着拉束脚口开头-蓝色加绒运动裤-15秒","蓝色","@=蓝色裤子正面","冬天晴朗的白天，山脚的缆车站外，后面并排停着红、黄、蓝色的缆车厢，旁边一张木长凳，雪地上有脚印；","蓝色加绒束脚运动裤","四十岁左右的美国男人，声音爽朗",[
+A=build("方案599-湖边步道脚踏船-坐着拉束脚口开头-蓝色加绒运动裤-15秒","蓝色","@=蓝色裤子正面","冬天晴朗的白天，湖边步道，后面并排停着红、黄、蓝色的脚踏船，旁边一张木长凳，雪地上有脚印；","蓝色加绒束脚运动裤","四十岁左右的美国男人，声音爽朗",[
  row(1,"中景，头顶到靴子","手持，轻轻晃",f"模特穿着蓝色长裤和靴子，坐在木长凳上，用拇指食指捏住镜头左边那条裤腿的罗纹束脚口，往外拉开一指宽，松手后弹回去贴住脚踝；{FACE}。视觉中心是束脚口","束脚挡风","Pull this cuff, it snaps right back, no cold gets in"),
  row(2,"近景，膝盖到靴子","手持，往前走近",f"模特坐在长凳上。{FLIP}。视觉中心是翻开的{F}","加绒",None),
  row(3,M,"手持，往后退一步",f"模特从长凳上站起来；{PINCH}；{FACE}。视觉中心是捏起的面料","里绒外压纹","thick soft fleece lining, and a tough textured fabric on the outside"),
- row(4,M,"手持，轻轻晃",PT,"拉链口袋","zip pockets on both sides, so your phone's safe up there"),
+ row(4,M,"手持，轻轻晃",PT,"拉链口袋","zip pockets on both sides, so your phone's safe in there"),
  row(5,"全身","手持，往后退两步",FULL,"版型","and it's roomy through the leg, so you can move around easy"),
- row(6,"全身","手持，轻轻晃",f"{TALK}，{END}","下单","Heading up the mountain this winter? Get a pair, link's below."),
+ row(6,"全身","手持，轻轻晃",f"{TALK}，{END}","下单","Walking by the lake this winter? Get a pair, link's below."),
 ],"芥末黄色","棕色雪地靴","靴口")
 B=build("方案600-结冰湖边冰钓小屋-踩木箱按绒开头-黑色加绒运动裤-15秒","黑色","@=黑色裤子正面","冬天晴朗的白天，结冰的湖边，后面是红色和蓝色的冰钓小屋，旁边放着一个黄色木箱，雪地上有脚印和雪橇印；","黑色加绒束脚运动裤","五十岁左右的美国男人，声音低沉有劲",[
  row(1,"中景，头顶到靴子","手持，轻轻晃",f"模特穿着黑色长裤和靴子，镜头左边那只脚踩在木箱上，这条裤腿的裤脚已经翻开到小腿中间，{F}朝着镜头；模特一只手手掌按进{F}里，抓两下；{FACE}。视觉中心是翻开的{F}","绒厚","Standing on a frozen lake, and my legs are warm, look"),

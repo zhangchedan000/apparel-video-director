@@ -9,6 +9,8 @@ SOURCES = []
 def _read(p): return open(os.path.join(BASE, p), encoding="utf-8").read()
 def _src(kind, name): SOURCES.append(f"{kind}：{name}")
 FIX = _read("02-模板/固定句.md"); TPL = _read("02-模板/底座模板.md")
+# 12-31 16:57 用户：用的是数字人，所有方案声音只用一种，不然出戏（取爆款 458 的声音）
+HOST="四十岁左右的美国男人，声音沉稳"
 def fixed(no, **fill):
     m = re.search(r"^\| %s \| [^|]+\| (.+?) \|$" % re.escape(no), FIX, re.M)
     s = m.group(1).strip()

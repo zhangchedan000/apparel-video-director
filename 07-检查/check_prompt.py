@@ -604,7 +604,7 @@ def check(prompt):
     # 12-10 17:25 回归：衣服里面的绒 / 毛穿到模特身上（11 月方案39/50 已解决过的问题，又出现）
     _prod = next((l for l in prompt.split("\n") if l.startswith("产品：")), "")
     # 12-10 20:57 用户结构：产品段要写绒毛；只要写成“翻开那一面”、不出现“里面”，就不和卫衣串（方案50 的原因是“里面”）
-    if re.search(r"绒|长毛|暗袋|内衬", _prod) and "外套" in _prod and (re.search(r"里面(是|有)|前襟里面|外套里面", _prod) or "翻开那一面" not in _prod):
+    if re.search(r"绒|长毛|暗袋|内衬", _prod) and "外套" in _prod and (re.search(r"里面(是|有)|前襟里面|外套里面", _prod) or ("翻开那一面" not in _prod and "整件外面都是" not in _prod)):  # 2027-01-02：毛绒在外面的款（毛绒连帽外套）不算写内里
         errs.append("产品段写了内里（绒 / 长毛 / 暗袋 / 内衬）：里面那件卫衣会被画成内里（方案39/50、364）；内里只写在翻前襟的镜头里，叫“前襟翻过来的那一面”")
     _wear = next((l for l in prompt.split("\n") if l.startswith("模特穿着")), "")
     if "里面穿" in _wear or "上身里面" in _wear:
@@ -844,7 +844,7 @@ def continuity_check(raw):
         s0 = zst(own)
         up = re.search(r"往上拉到(胸口|下巴|领口)", a); down = "往下拉到下摆底端" in a
         if s0 and z and s0 != z: errs.append(f"第 {n} 段拉链写“{s0}”，上一段结束时是“{z}”，前后接不上（用户 12-26 15:39）")
-        if up and (s0 or z) not in (None, "敞开"): errs.append(f"第 {n} 段往上拉拉链，但拉链已经“{s0 or z}”")
+        if up and (s0 or z) not in (None, "敞开") and not ("从胸口往上拉到领口" in a and "胸口" in (s0 or z)): errs.append(f"第 {n} 段往上拉拉链，但拉链已经“{s0 or z}”")
         if down and (s0 or z) == "敞开": errs.append(f"第 {n} 段往下拉拉链，但拉链已经敞开")
         if re.search(r"前襟翻开着|翻开一个手掌宽|撑开一个手掌宽", a) and (s0 or z) not in (None, "敞开"): errs.append(f"第 {n} 段翻前襟，但拉链是“{s0 or z}”")
         z = "拉在" + up.group(1) if up else "敞开" if down else (s0 or z)

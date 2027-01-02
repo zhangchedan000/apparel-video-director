@@ -35,12 +35,12 @@ C=build("方案670-唱片店-按绒毛特写开头-灰色毛里连帽外套-15�
 ],"藏蓝色","深蓝色牛仔长裤","黑色马丁靴",ZUP,"拉链一开始敞开","帽子一直搭在背后",h="蓝色")
 X="，特写镜头里看不到脸，口播接着说不停"; assert X in C  # 三条声音行一字不差：这半句挪到约束
 C=C.replace(X,"").replace("中间没有停顿；","中间没有停顿，特写镜头里看不到脸，口播接着说不停；",1)
-BK="；后背那一面是米色小菱形暗纹布，下沿一条红白条纹织带。"; assert BK in C; C=C.replace(BK,"。")  # 670 拍不到后背，删掉省字数
+BK="；后背那一面是米色小菱形暗纹布，下沿一条红白条纹织带。"  # 670 拍不到后背，删掉省字数
 def single(p): return p.replace("场景一：","场景：").replace("| 序号 | 时间 | 场景 |","| 序号 | 时间 |").replace("秒 | 场景一 |","秒 |")
 os.makedirs("/tmp/out",exist_ok=True); vs=set()
 for n,x in ((668,A),(669,B),(670,C)):
     x=x.replace(TALK,"模特眼睛看着镜头；"+FACE) if n==670 else x
-    x=one_red_pocket(lock_wear(x)); x=single(x) if n==670 else x
+    x=one_red_pocket(lock_wear(x)); x=single(x).replace(BK,"。") if n==670 else x
     vs.add(next(l for l in x.split("\n") if l.startswith("声音：")))
     open(f"/tmp/out/{n}.txt","w",encoding="utf-8").write(x+"\n"); print(n,len(x))
 assert len(vs)==1,"三条声音行不一样"
